@@ -68,7 +68,12 @@ export function sanitizeDomainObject(value: unknown): DomainJsonObject {
 
 export function toSafeDomainError(error: unknown): DomainError {
   if (error instanceof DomainError) return error;
-  const message = error instanceof Error ? error.message : "Unknown domain operation error";
+  const raw = error as { message?: unknown } | null;
+  const message = error instanceof Error
+    ? error.message
+    : typeof raw?.message === "string" && raw.message
+      ? raw.message
+      : "Unknown domain operation error";
   return new DomainError("domain_provider_unavailable", message, {
     retryable: true,
     safeDetail: {
