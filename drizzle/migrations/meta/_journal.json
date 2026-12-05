@@ -43,6 +43,13 @@
       "when": 1795108193460,
       "tag": "0005_tenant_financing_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796484685279,
+      "tag": "0006_tenant_follow_crs",
+      "breakpoints": true
     }
   ]
 }

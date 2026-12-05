@@ -6226,6 +6226,134 @@ export type Database = {
           },
         ]
       }
+      tenant_follow_registros: {
+        Row: {
+          assinado: boolean
+          cliente: string
+          corretor_id: string | null
+          corretor_nome: string
+          criado_em: string
+          dias_expirar: number | null
+          en_converteu: string | null
+          id: string
+          imovel_url: string | null
+          mais_de_um_cr: boolean
+          num_crs: number
+          observacao: string | null
+          oferta: string
+          semana_id: string
+          status: string
+          telefone: string | null
+          tenant_id: string
+          ticket: number
+          visitas_confirmadas: number
+        }
+        ComputedFields: never
+        Insert: {
+          assinado?: boolean
+          cliente?: string
+          corretor_id?: string | null
+          corretor_nome?: string
+          criado_em?: string
+          dias_expirar?: number | null
+          en_converteu?: string | null
+          id?: string
+          imovel_url?: string | null
+          mais_de_um_cr?: boolean
+          num_crs?: number
+          observacao?: string | null
+          oferta?: string
+          semana_id: string
+          status?: string
+          telefone?: string | null
+          tenant_id: string
+          ticket?: number
+          visitas_confirmadas?: number
+        }
+        Update: {
+          assinado?: boolean
+          cliente?: string
+          corretor_id?: string | null
+          corretor_nome?: string
+          criado_em?: string
+          dias_expirar?: number | null
+          en_converteu?: string | null
+          id?: string
+          imovel_url?: string | null
+          mais_de_um_cr?: boolean
+          num_crs?: number
+          observacao?: string | null
+          oferta?: string
+          semana_id?: string
+          status?: string
+          telefone?: string | null
+          tenant_id?: string
+          ticket?: number
+          visitas_confirmadas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_follow_registros_corretor_id_fkey"
+            columns: ["corretor_id"]
+            isOneToOne: false
+            referencedRelation: "corretores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_follow_registros_semana_id_fkey"
+            columns: ["semana_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_follow_semanas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_follow_registros_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_follow_semanas: {
+        Row: {
+          arquivo_nome: string
+          atualizado_em: string
+          criado_em: string
+          data_referencia: string
+          enviado_por: string | null
+          id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_nome?: string
+          atualizado_em?: string
+          criado_em?: string
+          data_referencia: string
+          enviado_por?: string | null
+          id?: string
+          tenant_id: string
+        }
+        Update: {
+          arquivo_nome?: string
+          atualizado_em?: string
+          criado_em?: string
+          data_referencia?: string
+          enviado_por?: string | null
+          id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_follow_semanas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_initial_admin_setup: {
         Row: {
           activated_at: string | null

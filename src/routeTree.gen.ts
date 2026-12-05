@@ -83,6 +83,7 @@ import { Route as AuthenticatedTenantSlugAdminCorretoresRouteImport } from './ro
 import { Route as AuthenticatedTenantSlugAdminCrmOperacoesRouteImport } from './routes/_authenticated.$tenantSlug.admin.crm-operacoes'
 import { Route as AuthenticatedTenantSlugAdminDomainsRouteImport } from './routes/_authenticated.$tenantSlug.admin.domains'
 import { Route as AuthenticatedTenantSlugAdminEquipesRouteImport } from './routes/_authenticated.$tenantSlug.admin.equipes'
+import { Route as AuthenticatedTenantSlugAdminFollowCrsRouteImport } from './routes/_authenticated.$tenantSlug.admin.follow-crs'
 import { Route as AuthenticatedTenantSlugAdminLandingPagesRouteImport } from './routes/_authenticated.$tenantSlug.admin.landing-pages'
 import { Route as AuthenticatedTenantSlugAdminLeadsRouteImport } from './routes/_authenticated.$tenantSlug.admin.leads'
 import { Route as AuthenticatedTenantSlugAdminLeadsWorkspaceRouteImport } from './routes/_authenticated.$tenantSlug.admin.leads-workspace'
@@ -545,6 +546,12 @@ const AuthenticatedTenantSlugAdminEquipesRoute =
     path: '/equipes',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
+const AuthenticatedTenantSlugAdminFollowCrsRoute =
+  AuthenticatedTenantSlugAdminFollowCrsRouteImport.update({
+    id: '/follow-crs',
+    path: '/follow-crs',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
 const AuthenticatedTenantSlugAdminLandingPagesRoute =
   AuthenticatedTenantSlugAdminLandingPagesRouteImport.update({
     id: '/landing-pages',
@@ -923,6 +930,7 @@ export interface FileRoutesByFullPath {
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
   '/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -1044,6 +1052,7 @@ export interface FileRoutesByTo {
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
   '/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -1172,6 +1181,7 @@ export interface FileRoutesById {
   '/_authenticated/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/_authenticated/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/_authenticated/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/_authenticated/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
   '/_authenticated/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/_authenticated/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/_authenticated/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -1300,6 +1310,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/crm-operacoes'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
+    | '/$tenantSlug/admin/follow-crs'
     | '/$tenantSlug/admin/landing-pages'
     | '/$tenantSlug/admin/leads'
     | '/$tenantSlug/admin/leads-workspace'
@@ -1421,6 +1432,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/crm-operacoes'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
+    | '/$tenantSlug/admin/follow-crs'
     | '/$tenantSlug/admin/landing-pages'
     | '/$tenantSlug/admin/leads'
     | '/$tenantSlug/admin/leads-workspace'
@@ -1548,6 +1560,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$tenantSlug/admin/crm-operacoes'
     | '/_authenticated/$tenantSlug/admin/domains'
     | '/_authenticated/$tenantSlug/admin/equipes'
+    | '/_authenticated/$tenantSlug/admin/follow-crs'
     | '/_authenticated/$tenantSlug/admin/landing-pages'
     | '/_authenticated/$tenantSlug/admin/leads'
     | '/_authenticated/$tenantSlug/admin/leads-workspace'
@@ -2159,6 +2172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminEquipesRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
+    '/_authenticated/$tenantSlug/admin/follow-crs': {
+      id: '/_authenticated/$tenantSlug/admin/follow-crs'
+      path: '/follow-crs'
+      fullPath: '/$tenantSlug/admin/follow-crs'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminFollowCrsRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
     '/_authenticated/$tenantSlug/admin/landing-pages': {
       id: '/_authenticated/$tenantSlug/admin/landing-pages'
       path: '/landing-pages'
@@ -2677,6 +2697,7 @@ interface AuthenticatedTenantSlugAdminRouteChildren {
   AuthenticatedTenantSlugAdminCrmOperacoesRoute: typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   AuthenticatedTenantSlugAdminDomainsRoute: typeof AuthenticatedTenantSlugAdminDomainsRoute
   AuthenticatedTenantSlugAdminEquipesRoute: typeof AuthenticatedTenantSlugAdminEquipesRoute
+  AuthenticatedTenantSlugAdminFollowCrsRoute: typeof AuthenticatedTenantSlugAdminFollowCrsRoute
   AuthenticatedTenantSlugAdminLandingPagesRoute: typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   AuthenticatedTenantSlugAdminLeadsRoute: typeof AuthenticatedTenantSlugAdminLeadsRoute
   AuthenticatedTenantSlugAdminLeadsWorkspaceRoute: typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -2730,6 +2751,8 @@ const AuthenticatedTenantSlugAdminRouteChildren: AuthenticatedTenantSlugAdminRou
       AuthenticatedTenantSlugAdminDomainsRoute,
     AuthenticatedTenantSlugAdminEquipesRoute:
       AuthenticatedTenantSlugAdminEquipesRoute,
+    AuthenticatedTenantSlugAdminFollowCrsRoute:
+      AuthenticatedTenantSlugAdminFollowCrsRoute,
     AuthenticatedTenantSlugAdminLandingPagesRoute:
       AuthenticatedTenantSlugAdminLandingPagesRoute,
     AuthenticatedTenantSlugAdminLeadsRoute:
