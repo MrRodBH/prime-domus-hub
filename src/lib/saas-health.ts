@@ -17,6 +17,5 @@ export function classifyTenantHealth(t: HealthInput, now = Date.now(), limits: {
   else if (dias > 7) { bump("atencao"); motivos.push(`Sem acesso há ${dias} dias`); }
   if (pct(t.membros, limits.users) >= 80) upgrade.push(`Usuários ${t.membros}/${limits.users}`);
   if (pct(t.imoveisTotal, limits.properties) >= 80) upgrade.push(`Imóveis ${t.imoveisTotal}/${limits.properties}`);
-  if (pct(t.maxFotosImovel, limits.photosPerProperty) >= 100) upgrade.push(`Fotos por imóvel no teto (${t.maxFotosImovel}/${limits.photosPerProperty})`);
   return { nivel, diasSemAcesso: dias, motivos, upgrade };
 }

@@ -7,4 +7,5 @@ test("sem acesso há mais de 7 dias pede atenção", () => expect(classifyTenant
 test("sem acesso há mais de 14 dias é risco de churn", () => expect(classifyTenantHealth({ ...base, lastAccessAt: "2026-11-15T12:00:00Z" }, now).nivel).toBe("risco"));
 test("pagamento em atraso é risco", () => expect(classifyTenantHealth({ ...base, subscriptionStatus: "past_due" }, now).nivel).toBe("risco"));
 test("4 de 5 usuários e 40 de 50 imóveis sinalizam upgrade", () => expect(classifyTenantHealth({ ...base, membros: 4, imoveisTotal: 40 }, now).upgrade.length).toBe(2));
-test("20 fotos num imóvel atinge o teto do Básico", () => expect(classifyTenantHealth({ ...base, maxFotosImovel: 20 }, now).upgrade).toHaveLength(1));
+test("fotos de um imóvel não sinalizam upgrade; só cota total de usuários e imóveis", () => expect(classifyTenantHealth({ ...base, maxFotosImovel: 20 }, now).upgrade).toHaveLength(0));
+test("3 de 5 usuários (60%) não é candidato a upgrade", () => expect(classifyTenantHealth({ ...base, membros: 3 }, now).upgrade).toHaveLength(0));

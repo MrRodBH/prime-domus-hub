@@ -593,21 +593,31 @@ export const generateSuperAiInsights = createServerFn({ method: "POST" })
     const usage = await loadFinanceUsage();
     const t = usage.tenants;
     const by = (n: string) => t.filter((x) => x.health.nivel === n).length;
-    const item = (x: SuperFinanceUsageTenant) => ({ empresa: x.nome, plano: x.planName ?? x.planCode, assinatura: x.subscriptionStatus, diasSemAcesso: x.health.diasSemAcesso, motivos: x.health.motivos, upgrade: x.health.upgrade });
+    const quota = (x: SuperFinanceUsageTenant) => {
+      const u = x.limits.max_users ?? 0, p = x.limits.max_properties ?? 0;
+      return { usuarios: `${x.membros} de ${u}`, usuariosPct: u ? Math.round((x.membros / u) * 100) : null, imoveis: `${x.imoveisTotal} de ${p}`, imoveisPct: p ? Math.round((x.imoveisTotal / p) * 100) : null };
+    };
+    const ativos = t.filter((x) => ["ativo", "active"].includes(x.status)).length;
+    const pctBase = (n: number) => (t.length ? Math.round((n / t.length) * 100) : 0);
+    const upgradeList = t.filter((x) => x.health.upgrade.length).sort((a, b) => Math.max(quota(b).usuariosPct ?? 0, quota(b).imoveisPct ?? 0) - Math.max(quota(a).usuariosPct ?? 0, quota(a).imoveisPct ?? 0));
+    const churnList = t.filter((x) => x.health.nivel === "risco").sort((a, b) => (b.health.diasSemAcesso ?? 9999) - (a.health.diasSemAcesso ?? 9999));
     const resumoPlataforma = {
-      limitesPlanoBasico: (await import("@/lib/saas-health")).BASIC_PLAN_LIMITS,
-      acessaramUltimos7Dias: t.filter((x) => x.health.diasSemAcesso != null && x.health.diasSemAcesso <= 7).length,
-      semAcessoHaMaisDe14Dias: t.filter((x) => x.health.diasSemAcesso == null || x.health.diasSemAcesso > 14).length,
-      empresasAtivas: t.filter((x) => ["ativo", "active"].includes(x.status)).length,
-      usoPorEmpresa: t.length <= 20 ? t.map((x) => ({ empresa: x.nome, usuarios: x.membros, imoveis: x.imoveisTotal, maxFotosImovel: x.maxFotosImovel, diasSemAcesso: x.health.diasSemAcesso })) : undefined,
-      totalEmpresas: t.length, saudaveis: by("saudavel"), atencao: by("atencao"), risco: by("risco"),
-      emAtraso: t.filter((x) => x.subscriptionStatus === "past_due").length,
-      semAssinatura: t.filter((x) => !x.subscriptionStatus).length,
-      candidatasUpgrade: t.filter((x) => x.health.upgrade.length).length,
-      receitaMensalPrevistaCentavos: t.reduce((s, x) => s + (x.monthlyAmountMinor ?? 0), 0),
-      fotosArmazenadas: t.reduce((s, x) => s + x.fotos, 0),
-      maioresRiscos: t.filter((x) => x.health.nivel !== "saudavel").sort((a, b) => (b.health.diasSemAcesso ?? 9999) - (a.health.diasSemAcesso ?? 9999)).slice(0, 10).map(item),
-      maioresCandidatasUpgrade: t.filter((x) => x.health.upgrade.length).slice(0, 10).map(item),
+      visaoGlobal: {
+        totalEmpresas: t.length, empresasAtivas: ativos,
+        saudaveis: by("saudavel"), saudaveisPct: pctBase(by("saudavel")), atencao: by("atencao"), risco: by("risco"), riscoPct: pctBase(by("risco")),
+        acessaramUltimos7Dias: t.filter((x) => x.health.diasSemAcesso != null && x.health.diasSemAcesso <= 7).length,
+        semAcessoHaMaisDe14Dias: t.filter((x) => x.health.diasSemAcesso == null || x.health.diasSemAcesso > 14).length,
+        emAtraso: t.filter((x) => x.subscriptionStatus === "past_due").length,
+        semAssinatura: t.filter((x) => !x.subscriptionStatus).length,
+        receitaMensalPrevistaCentavos: t.reduce((s, x) => s + (x.monthlyAmountMinor ?? 0), 0),
+        geracoesIa30d: t.reduce((s, x) => s + x.ia30d, 0),
+      },
+      // Somente quem atingiu >= 80% da cota TOTAL do plano (usuários ou imóveis da conta).
+      candidatasUpgrade: upgradeList.slice(0, 5).map((x) => ({ empresa: x.nome, plano: x.planName ?? x.planCode, ...quota(x) })),
+      totalCandidatasUpgrade: upgradeList.length,
+      // Somente quem está em risco (assinatura pendente, inativa ou sem acesso > 14 dias).
+      riscoChurn: churnList.slice(0, 5).map((x) => ({ empresa: x.nome, plano: x.planName ?? x.planCode, assinatura: x.subscriptionStatus, diasSemAcesso: x.health.diasSemAcesso, motivos: x.health.motivos })),
+      totalRiscoChurn: churnList.length,
     };
     const { z } = await import("zod");
     const { campaignText } = await import("@/lib/rm-marketing/ai/campaign-text.server");
@@ -616,7 +626,16 @@ export const generateSuperAiInsights = createServerFn({ method: "POST" })
       insights: z.array(z.object({ tipo: z.enum(["churn", "upgrade", "acao"]), titulo: z.string(), detalhe: z.string() })),
     });
     const out = await campaignText(key, schema,
-      "Você é diretor de operações de um SaaS B2B para imobiliárias. Responda em português do Brasil, curto e executivo. Avalie só a saúde dos clientes da plataforma: assinatura em dia, empresa ativa, frequência de acesso (risco de churn), proximidade dos limites do plano (oportunidade de upgrade) e consumo de recursos. NÃO comente desempenho comercial das imobiliárias (imóveis, leads, vendas). Fale em grupos e percentuais; cite empresa por nome só entre as maiores prioridades. Nunca invente números. Gere de 3 a 6 insights com tipo churn, upgrade ou acao.",
+      [
+        "Você é diretor de operações de um SaaS B2B para imobiliárias. Responda em português do Brasil, curto e executivo; o texto precisa continuar legível com 100 ou mais clientes.",
+        "Regras obrigatórias:",
+        "1. 'resumo': visão global em percentuais e totais (ex.: '85% da base está saudável; 2 clientes sem acesso há mais de 14 dias'). Nunca escreva 'a empresa' no singular.",
+        "2. Insight 'upgrade': use somente 'candidatasUpgrade' (clientes com 80% ou mais da cota TOTAL de usuários ou imóveis do plano). Cite sempre o nome do cliente e os números, ex.: 'Imobiliária X: 42 de 50 imóveis (84% da cota)'. Se a lista estiver vazia, gere um único insight dizendo 'Nenhum cliente próximo do teto do plano no momento.' Cite no máximo 3 nomes e resuma o restante pelo total.",
+        "3. Insight 'churn': use somente 'riscoChurn', sempre com o nome do cliente e o motivo (ex.: 'Cliente X sem acesso há 18 dias'). Se vazia, diga que nenhum cliente está em risco. No máximo 3 nomes; o restante pelo total.",
+        "4. Insight 'acao': ações operacionais concretas (contato preventivo, cobrança, oferta de plano superior) ligadas aos itens acima.",
+        "5. Proibido falar de fotos por imóvel, vídeos (são apenas links externos, sem custo) ou desempenho comercial das imobiliárias (imóveis ativos, leads, vendas).",
+        "6. Nunca invente números nem nomes; use apenas os dados enviados. Gere de 3 a 6 insights.",
+      ].join("\n"),
       `Dados reais da plataforma:\n${JSON.stringify(resumoPlataforma)}`);
     return { ...out, geradoEm: new Date().toISOString() };
   });
