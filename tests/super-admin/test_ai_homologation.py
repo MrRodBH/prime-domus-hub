@@ -41,7 +41,7 @@ async def main():
             assert await recommendation.locator('p').count() == 2
             assert (await recommendation.locator('p').first.inner_text()).strip()
             label = await recommendation.locator('div').first.inner_text()
-            assert label in {'Oportunidade', 'Risco', 'Ação'}
+            assert label in {'Risco de churn', 'Oportunidade de upgrade', 'Ação operacional'}
         assert not errors, 'Unexpected browser runtime errors'
         await card.screenshot(path=str(evidence / 'verified.png'))
         # Replay the exact app call without session headers. This must stop

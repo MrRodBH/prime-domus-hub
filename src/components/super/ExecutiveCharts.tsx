@@ -1,16 +1,16 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Lightbulb, Loader2, Sparkles, Target, TrendingUp } from "lucide-react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { generateSuperAiInsights, getSuperFinanceUsage, getSuperLeadTrend } from "@/lib/api/super-control-plane.functions";
 
 const PALETTE = ["#0f766e", "#c9a227", "#475569", "#c2410c", "#16a34a", "#7c3aed"];
 const TIPO = {
-  oportunidade: { icon: <TrendingUp className="size-4" />, color: PALETTE[4], label: "Oportunidade" },
-  risco: { icon: <AlertTriangle className="size-4" />, color: PALETTE[3], label: "Risco" },
-  acao: { icon: <Target className="size-4" />, color: PALETTE[0], label: "Ação" },
+  churn: { icon: <AlertTriangle className="size-4" />, color: PALETTE[3], label: "Risco de churn" },
+  upgrade: { icon: <TrendingUp className="size-4" />, color: PALETTE[1], label: "Oportunidade de upgrade" },
+  acao: { icon: <Target className="size-4" />, color: PALETTE[0], label: "Ação operacional" },
 } as const;
 
 export function ExecutiveCharts() {
@@ -18,7 +18,9 @@ export function ExecutiveCharts() {
   const usage = useQuery({ queryKey: ["super-finance-usage"], queryFn: () => getSuperFinanceUsage(), staleTime: 30_000 });
   const ai = useMutation({ mutationFn: useServerFn(generateSuperAiInsights) });
   const tenants = usage.data?.tenants ?? [];
-  const ranking = [...tenants].sort((a, b) => b.leads30d - a.leads30d).slice(0, 8).map((t) => ({ name: t.nome, Leads: t.leads30d, Imóveis: t.imoveisAtivos }));
+  const HEALTH = { saudavel: { label: "Saudável", color: PALETTE[4] }, atencao: { label: "Atenção", color: PALETTE[1] }, risco: { label: "Risco", color: PALETTE[3] } } as const;
+  const healthData = (Object.keys(HEALTH) as (keyof typeof HEALTH)[]).map((k) => ({ name: HEALTH[k].label, value: tenants.filter((t) => t.health.nivel === k).length, color: HEALTH[k].color }));
+  const prioridade = [...tenants].filter((t) => t.health.nivel !== "saudavel" || t.health.upgrade.length).sort((a, b) => (b.health.diasSemAcesso ?? 9999) - (a.health.diasSemAcesso ?? 9999)).slice(0, 10);
   const plans = Object.entries(tenants.reduce<Record<string, number>>((a, t) => { const k = t.planName ?? t.planCode ?? "Sem plano"; a[k] = (a[k] ?? 0) + 1; return a; }, {})).map(([name, value]) => ({ name, value }));
   const trendData = (trend.data ?? []).map((d) => ({ ...d, label: d.dia.slice(8, 10) + "/" + d.dia.slice(5, 7) }));
 
@@ -26,7 +28,7 @@ export function ExecutiveCharts() {
     <div className="space-y-4">
       <Card className="overflow-hidden border-primary/30">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-primary/5 p-5">
-          <div className="flex items-center gap-2"><Sparkles className="size-5 text-primary" /><div><h2 className="font-semibold">Insights da IA</h2><p className="text-xs text-muted-foreground">Diagnóstico comercial e operacional a partir dos dados reais.</p></div></div>
+          <div className="flex items-center gap-2"><Sparkles className="size-5 text-primary" /><div><h2 className="font-semibold">Insights da IA</h2><p className="text-xs text-muted-foreground">Saúde dos clientes: assinatura, acesso à plataforma e limites do plano.</p></div></div>
           <Button onClick={() => ai.mutate(undefined)} disabled={ai.isPending}>{ai.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Sparkles className="mr-2 size-4" />}Atualizar análise inteligente</Button>
         </div>
         <div className="p-5">
@@ -52,9 +54,16 @@ export function ExecutiveCharts() {
           <div className="h-64"><ResponsiveContainer><PieChart><Pie data={plans} dataKey="value" nameKey="name" innerRadius={55} outerRadius={88} paddingAngle={3}>{plans.map((_, i) => <Cell key={i} fill={PALETTE[(i + 1) % PALETTE.length]} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer></div>
         </Card>
       </div>
-      <Card className="p-5"><h2 className="mb-3 font-semibold">Ranking de empresas — leads e imóveis ativos</h2>
-        <div className="h-64"><ResponsiveContainer><BarChart data={ranking} layout="vertical" margin={{ left: 20 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} /><XAxis type="number" allowDecimals={false} fontSize={11} /><YAxis type="category" dataKey="name" width={140} fontSize={12} /><Tooltip /><Legend /><Bar dataKey="Leads" fill={PALETTE[1]} radius={[0, 4, 4, 0]} /><Bar dataKey="Imóveis" fill={PALETTE[2]} radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>
-      </Card>
+      <div className="grid gap-4 xl:grid-cols-[1fr_1.6fr]">
+        <Card className="p-5"><h2 className="mb-3 font-semibold">Saúde dos clientes</h2>
+          <div className="h-64"><ResponsiveContainer><PieChart><Pie data={healthData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={88} paddingAngle={3}>{healthData.map((d, i) => <Cell key={i} fill={d.color} />)}</Pie><Tooltip /><Legend /></PieChart></ResponsiveContainer></div>
+        </Card>
+        <Card className="overflow-x-auto p-5"><h2 className="mb-3 font-semibold">Prioridades — acesso, pagamento e limites</h2>
+          {prioridade.length ? <table className="w-full min-w-[560px] text-sm"><thead className="text-left text-xs uppercase text-muted-foreground"><tr className="border-b"><th className="py-2">Empresa</th><th>Último acesso</th><th>Situação</th><th>Motivo</th></tr></thead>
+            <tbody>{prioridade.map((t) => <tr key={t.id} className="border-b last:border-0"><td className="py-3 font-medium">{t.nome}</td><td>{t.lastAccessAt ? new Date(t.lastAccessAt).toLocaleDateString("pt-BR") : "Nunca"}</td><td><span className="font-medium" style={{ color: HEALTH[t.health.nivel].color }}>{HEALTH[t.health.nivel].label}</span></td><td className="text-muted-foreground">{[...t.health.motivos, ...t.health.upgrade.map((u) => "Upgrade: " + u)].join(" · ")}</td></tr>)}</tbody></table>
+            : <p className="text-sm text-muted-foreground">Todas as empresas estão em dia, acessando a plataforma e dentro dos limites.</p>}
+        </Card>
+      </div>
     </div>
   );
 }

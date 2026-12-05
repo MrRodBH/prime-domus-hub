@@ -1,0 +1,10 @@
+import { expect, test } from "bun:test";
+import { classifyTenantHealth } from "../src/lib/saas-health";
+const now = Date.parse("2026-12-05T12:00:00Z");
+const base = { status: "ativo", subscriptionStatus: "active", lastAccessAt: "2026-12-04T12:00:00Z", membros: 2, imoveisTotal: 10, maxFotosImovel: 5 };
+test("acesso recente e em dia é saudável", () => expect(classifyTenantHealth(base, now).nivel).toBe("saudavel"));
+test("sem acesso há mais de 7 dias pede atenção", () => expect(classifyTenantHealth({ ...base, lastAccessAt: "2026-11-26T12:00:00Z" }, now).nivel).toBe("atencao"));
+test("sem acesso há mais de 14 dias é risco de churn", () => expect(classifyTenantHealth({ ...base, lastAccessAt: "2026-11-15T12:00:00Z" }, now).nivel).toBe("risco"));
+test("pagamento em atraso é risco", () => expect(classifyTenantHealth({ ...base, subscriptionStatus: "past_due" }, now).nivel).toBe("risco"));
+test("4 de 5 usuários e 40 de 50 imóveis sinalizam upgrade", () => expect(classifyTenantHealth({ ...base, membros: 4, imoveisTotal: 40 }, now).upgrade.length).toBe(2));
+test("20 fotos num imóvel atinge o teto do Básico", () => expect(classifyTenantHealth({ ...base, maxFotosImovel: 20 }, now).upgrade).toHaveLength(1));
