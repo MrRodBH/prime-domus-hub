@@ -57,6 +57,13 @@
       "when": 1796489322955,
       "tag": "0007_plan_user_limit_and_ai_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796492825501,
+      "tag": "0008_plan_photo_limit",
+      "breakpoints": true
     }
   ]
 }

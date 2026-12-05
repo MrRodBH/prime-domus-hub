@@ -74,6 +74,7 @@ export const savePlanSchema = z
     monthlyPriceCents: z.number().int().min(0).max(100000000),
     propertyLimit: z.number().int().min(0).max(1000000),
     userLimit: z.number().int().min(0).max(100000),
+    photoLimit: z.number().int().min(1).max(500),
     features: z
       .array(z.enum(planFeatures))
       .max(planFeatures.length)

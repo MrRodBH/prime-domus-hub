@@ -544,7 +544,7 @@ async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
       const membrosAtivos = activeMembers.length;
       const imoveisTotal = count(imoveis.data, t.id);
       const pm: any = plan?.metadata?.onboarding ?? {};
-      const lim = { users: limits.max_users ?? (pm.userLimit > 0 ? pm.userLimit : BASIC_PLAN_LIMITS.users), properties: limits.max_properties ?? (pm.propertyLimit > 0 ? pm.propertyLimit : BASIC_PLAN_LIMITS.properties), photosPerProperty: limits.max_photos_per_property ?? BASIC_PLAN_LIMITS.photosPerProperty };
+      const lim = { users: limits.max_users ?? (pm.userLimit > 0 ? pm.userLimit : BASIC_PLAN_LIMITS.users), properties: limits.max_properties ?? (pm.propertyLimit > 0 ? pm.propertyLimit : BASIC_PLAN_LIMITS.properties), photosPerProperty: limits.max_photos_per_property ?? (pm.photoLimit > 0 ? pm.photoLimit : BASIC_PLAN_LIMITS.photosPerProperty) };
       const health = classifyTenantHealth({ status: t.status, subscriptionStatus: sub?.status ?? null, lastAccessAt, membros: membrosAtivos, imoveisTotal, maxFotosImovel }, Date.now(), lim);
       return { maxFotosImovel, lastAccessAt, health,
         id: t.id, nome: t.nome, slug: t.slug, status: t.status, createdAt: t.created_at,
