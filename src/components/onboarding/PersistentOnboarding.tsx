@@ -175,7 +175,7 @@ export function PersistentOnboarding({ currentView, onViewChange }: { currentVie
   function done(savedView: "plans" | "tenants") {
     if (savedView === "plans") setPlan(null);
     else setTenant(null);
-    setView("dashboard");
+    setView(savedView);
     setMessage("Cadastro salvo no banco. Ele estará disponível após novo login.");
     void client.invalidateQueries({ queryKey });
     void client.invalidateQueries({ queryKey: ["super-tenants"] });
