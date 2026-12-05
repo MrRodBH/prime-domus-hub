@@ -16,6 +16,6 @@
 - [x] Parte 4c: Marketing (Meta Pixel ativo, GTM e GA4)
 - [x] Parte 5b: Simulação SFH (taxas e faixas MCMV)
 - [x] Parte 5c: Usuários
-- [ ] Parte 5d: Follow CRs
+- [x] Parte 5d: Follow CRs (envio de planilha semanal, KPIs, gráficos, comparação e alertas)
 - [ ] Homologar IA do Real One
 - [ ] Convites de acesso aos 4 corretores (aguarda autorização do owner)
