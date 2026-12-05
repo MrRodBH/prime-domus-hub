@@ -17,5 +17,5 @@
 - [x] Parte 5b: Simulação SFH (taxas e faixas MCMV)
 - [x] Parte 5c: Usuários
 - [x] Parte 5d: Follow CRs (envio de planilha semanal, KPIs, gráficos, comparação e alertas)
-- [ ] Homologar IA do Real One
+- [x] Homologar IA do Real One no preview — análise real e indicadores conferidos; evidência em docs/delivery/REALONE-AI-homologation-2026-12-05.md
 - [ ] Convites de acesso aos 4 corretores (aguarda autorização do owner)
