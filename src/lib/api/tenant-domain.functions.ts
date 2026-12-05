@@ -150,11 +150,16 @@ export const requestDomainOperationRetry = createServerFn({ method: "POST" })
       if (!domain.resumeState || domain.resumeState === "failed" || domain.resumeState === "revoked") {
         throw new DomainError("domain_transition_forbidden", "Failed domain has no explicit recoverable resume state");
       }
+      // A failed domain whose provider binding was lost (resume state active/degraded)
+      // must re-provision instead of jumping straight to degraded, which failed forbids.
+      const recoveryTarget = domain.resumeState === "active" || domain.resumeState === "degraded"
+        ? "pending_cloudflare_provisioning"
+        : domain.resumeState;
       domain = await transitionTenantDomain({
         authority,
         domain,
-        to: domain.resumeState,
-        recoveryTarget: domain.resumeState,
+        to: recoveryTarget,
+        recoveryTarget,
       });
     }
     const operationType = nextOperationFor(domain);
