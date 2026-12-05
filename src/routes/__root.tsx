@@ -152,8 +152,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const platform = loaderData?.tenantIndependent !== false;
     const siteName = loaderData?.siteName || (platform ? PLATFORM_NAME : "Imóveis");
     const title = platform ? PLATFORM_NAME : seo.default_title || siteName;
-    const description =
-      platform ? "Real One — gestão da plataforma imobiliária." : seo.default_description || "";
+    const description = platform
+      ? "Real One — plataforma de gestão e tecnologia com IA para imobiliárias."
+      : seo.default_description || "";
     const favicon = loaderData?.tenantLogin ? null : loaderData?.faviconUrl || (platform ? PLATFORM_FAVICON : null);
     const links: Array<Record<string, unknown>> = [
       { rel: "stylesheet", href: appCss },

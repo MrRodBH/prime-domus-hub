@@ -9,41 +9,51 @@ import { listarImoveis, listarBairros } from "@/lib/api/catalogo.functions";
 import { listarLancamentosPublico } from "@/lib/api/lancamentos.functions";
 import heroImg from "@/assets/hero.jpg";
 import feature from "@/assets/feature.jpg";
+import { resolveHomeSeo } from "@/lib/home-seo";
+
+type HomeHeadData = { tenant: { seoTitle: string; seoDescription: string } | null };
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "RM Prime Imóveis — Alto padrão em Belo Horizonte" },
-      {
-        name: "description",
-        content:
-          "Imóveis de alto padrão em Lourdes, Belvedere, Vila da Serra e demais regiões nobres de Belo Horizonte. Conectando você ao seu melhor imóvel.",
-      },
-      { property: "og:title", content: "RM Prime Imóveis — Alto padrão em Belo Horizonte" },
-      {
-        property: "og:description",
-        content:
-          "Imóveis de alto padrão em Belo Horizonte. Coberturas, mansões e lançamentos exclusivos.",
-      },
-      { property: "og:url", content: "/" },
-    ],
-    links: [
-      { rel: "canonical", href: "/" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@300;400;500;600;700&display=swap",
-      },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const data = loaderData as HomeHeadData | undefined;
+    const { title, description } = resolveHomeSeo(data?.tenant ?? null);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: "/" },
+      ],
+      links: [
+        { rel: "canonical", href: "/" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@300;400;500;600;700&display=swap",
+        },
+      ],
+    };
+  },
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData({ queryKey: ["site-settings"], queryFn: () => obterSiteSettings() }),
+    const [settings] = await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["site-settings"],
+        queryFn: () => obterSiteSettings().catch(() => null),
+      }),
       context.queryClient.ensureQueryData({ queryKey: ["home-destaques"], queryFn: () => listarImoveis({ data: { apenas_destaque: true, limite: 12 } }) }),
       context.queryClient.ensureQueryData({ queryKey: ["home-bairros", "destaque"], queryFn: () => listarBairros({ data: { apenas_destaque: true, limite: 24 } }) }),
       context.queryClient.ensureQueryData({ queryKey: ["lancamentos-publico"], queryFn: () => listarLancamentosPublico() }),
     ]);
+    return {
+      tenant: settings
+        ? {
+            seoTitle: settings.seo_global.default_title ?? "",
+            seoDescription: settings.seo_global.default_description ?? "",
+          }
+        : null,
+    };
   },
   component: Home,
 });
