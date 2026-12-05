@@ -14,6 +14,8 @@ export const gerarTextoCampanhaSocial = createServerFn({method:"POST"}).middlewa
   const key=process.env["LOVABLE_API_KEY"];
   if(!key) throw new Error("A geração por IA não está disponível no momento.");
   const {campaignText}=await import("@/lib/rm-marketing/ai/campaign-text.server");
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("tenant_ai_usage").insert({tenant_id:auth.tenantId,feature:`campanha_${data.tipo}`});
   const prompt=`Ficha real: ${JSON.stringify(im)}\nDestino: ${c.destino}; formato: ${c.formato}; finalidade: ${c.finalidade}; direção criativa: ${c.prompt ?? ""}`;
   if(data.tipo==="roteiro") {
     if(c.formato!=="carrossel" || c.fotos.length<2) throw new Error("Roteiro disponível somente para carrosséis com duas ou mais fotos.");

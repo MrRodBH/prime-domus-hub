@@ -461,6 +461,7 @@ function PlanForm({
         status: f.get("status"),
         monthlyPriceCents: parsePlanPrice(String(f.get("price") ?? "")),
         propertyLimit: Number(f.get("limit")),
+        userLimit: Number(f.get("users")),
         features: f.getAll("features"),
         portal: String(values.portal ?? ""),
         productId: String(values.productId ?? ""),
@@ -489,9 +490,18 @@ function PlanForm({
           <Field
             name="limit"
             label="Limite de imóveis"
-            value={Number(values.propertyLimit ?? 0)}
+            value={Number(values.propertyLimit ?? (existing ? 0 : 50))}
             type="number"
           />
+          <Field
+            name="users"
+            label="Quantidade de usuários"
+            value={Number(values.userLimit ?? (existing ? 0 : 5))}
+            type="number"
+          />
+          <p className="text-sm text-muted-foreground sm:col-span-2">
+            Vídeo: 1 vídeo de até 1 minuto por imóvel, sempre por link do YouTube ou Vimeo (padrão em todos os planos; não armazenamos arquivos de vídeo).
+          </p>
           <label className={fieldClass}>
             Status
             <select
@@ -515,7 +525,7 @@ function PlanForm({
                   name="features"
                   value={feature}
                   defaultChecked={
-                    Array.isArray(values.features) && values.features.includes(feature)
+                    !existing || (Array.isArray(values.features) && values.features.includes(feature))
                   }
                 />
                 {feature}

@@ -5941,6 +5941,36 @@ export type Database = {
           },
         ]
       }
+      tenant_ai_usage: {
+        Row: {
+          created_at: string
+          feature: string
+          id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feature: string
+          id?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          feature?: string
+          id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_ai_usage_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_bank_rates: {
         Row: {
           atualizado_em: string

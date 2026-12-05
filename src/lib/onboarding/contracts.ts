@@ -73,6 +73,7 @@ export const savePlanSchema = z
     status: z.enum(["draft", "active", "archived"]),
     monthlyPriceCents: z.number().int().min(0).max(100000000),
     propertyLimit: z.number().int().min(0).max(1000000),
+    userLimit: z.number().int().min(0).max(100000),
     features: z
       .array(z.enum(planFeatures))
       .max(planFeatures.length)

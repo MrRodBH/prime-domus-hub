@@ -492,7 +492,7 @@ export type SuperFinanceUsageTenant = {
   id: string; nome: string; slug: string; status: string; createdAt: string;
   planCode: string | null; planName: string | null; subscriptionStatus: string | null; monthlyAmountMinor: number | null;
   imoveisAtivos: number; imoveisTotal: number; leads30d: number; corretoresAtivos: number; fotos: number; membros: number; maxFotosImovel: number; lastAccessAt: string | null;
-  limits: Record<string, number>; health: import("@/lib/saas-health").Health;
+  limits: Record<string, number>; ia30d: number; health: import("@/lib/saas-health").Health;
 };
 export type SuperFinanceUsage = { generatedAt: string; tenants: SuperFinanceUsageTenant[]; plans: Array<{ code: string; name: string; status: string }> };
 
@@ -507,9 +507,9 @@ async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
     const admin = await adminClient();
     const ids = await operationalTenantIds(admin);
     const since30 = new Date(Date.now() - 30 * 86400_000).toISOString();
-    const [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros] = await Promise.all([
+    const [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros, ia] = await Promise.all([
       admin.from("tenants").select("id, nome, slug, status, created_at, plano_codigo").in("id", ids),
-      admin.from("commercial_plans").select("id, code, name, status"),
+      admin.from("commercial_plans").select("id, code, name, status, metadata"),
       admin.from("commercial_plan_prices").select("plan_id, unit_amount_minor, billing_interval, interval_count, status").eq("status", "active"),
       admin.from("tenant_subscriptions").select("tenant_id, plan_id, status, created_at").in("tenant_id", ids).order("created_at", { ascending: false }),
       admin.from("tenant_entitlements").select("tenant_id, entitlement_key, value_int").in("tenant_id", ids).not("value_int", "is", null),
@@ -518,10 +518,11 @@ async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
       admin.from("corretores").select("tenant_id, ativo").in("tenant_id", ids).limit(5000),
       admin.from("imovel_imagens").select("tenant_id, imovel_id").in("tenant_id", ids).limit(50000),
       admin.from("tenant_members").select("tenant_id, user_id, membership_status").in("tenant_id", ids).limit(5000),
+      admin.from("tenant_ai_usage").select("tenant_id").in("tenant_id", ids).gte("created_at", since30).limit(50000),
     ]);
     const lastSign = await lastSignInByUser(admin);
     const { classifyTenantHealth, BASIC_PLAN_LIMITS } = await import("@/lib/saas-health");
-    for (const r of [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros]) if (r.error) throw new Error("Não foi possível carregar financeiro e consumo.");
+    for (const r of [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros, ia]) if (r.error) throw new Error("Não foi possível carregar financeiro e consumo.");
     const planById = new Map((plans.data ?? []).map((p: any) => [p.id, p]));
     const planByCode = new Map((plans.data ?? []).map((p: any) => [p.code, p]));
     const monthly = new Map<string, number>();
@@ -542,7 +543,8 @@ async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
       const lastAccessAt = activeMembers.map((m: any) => lastSign.get(m.user_id)).filter(Boolean).sort().at(-1) ?? null;
       const membrosAtivos = activeMembers.length;
       const imoveisTotal = count(imoveis.data, t.id);
-      const lim = { users: limits.max_users ?? BASIC_PLAN_LIMITS.users, properties: limits.max_properties ?? BASIC_PLAN_LIMITS.properties, photosPerProperty: limits.max_photos_per_property ?? BASIC_PLAN_LIMITS.photosPerProperty };
+      const pm: any = plan?.metadata?.onboarding ?? {};
+      const lim = { users: limits.max_users ?? (pm.userLimit > 0 ? pm.userLimit : BASIC_PLAN_LIMITS.users), properties: limits.max_properties ?? (pm.propertyLimit > 0 ? pm.propertyLimit : BASIC_PLAN_LIMITS.properties), photosPerProperty: limits.max_photos_per_property ?? BASIC_PLAN_LIMITS.photosPerProperty };
       const health = classifyTenantHealth({ status: t.status, subscriptionStatus: sub?.status ?? null, lastAccessAt, membros: membrosAtivos, imoveisTotal, maxFotosImovel }, Date.now(), lim);
       return { maxFotosImovel, lastAccessAt, health,
         id: t.id, nome: t.nome, slug: t.slug, status: t.status, createdAt: t.created_at,
@@ -550,7 +552,7 @@ async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
         monthlyAmountMinor: plan ? monthly.get(plan.id) ?? null : null,
         imoveisAtivos: count(imoveis.data, t.id, (r) => r.status === "ativo"), imoveisTotal: count(imoveis.data, t.id),
         leads30d: count(leads.data, t.id), corretoresAtivos: count(corretores.data, t.id, (r) => r.ativo),
-        fotos: count(fotos.data, t.id), membros: count(membros.data, t.id, (r) => r.membership_status === "active"), limits,
+        fotos: count(fotos.data, t.id), membros: count(membros.data, t.id, (r) => r.membership_status === "active"), limits: { ...limits, max_users: lim.users, max_properties: lim.properties }, ia30d: count(ia.data, t.id),
       };
     });
     return { generatedAt: new Date().toISOString(), tenants: result, plans: (plans.data ?? []).map((p: any) => ({ code: p.code, name: p.name, status: p.status })) };
