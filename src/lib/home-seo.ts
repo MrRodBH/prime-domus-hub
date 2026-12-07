@@ -10,7 +10,7 @@ export const HOME_FALLBACK_DESCRIPTION =
 export const PLATFORM_TITLE =
   "Real One — Plataforma de Gestão e Tecnologia com IA para Imobiliárias";
 export const PLATFORM_DESCRIPTION =
-  "Plataforma SaaS com inteligência artificial para imobiliárias: site e catálogo próprios, CRM com Kanban, gestão de imóveis, campanhas, domínio próprio e insights de decisão.";
+  "Plataforma com IA para imobiliárias: site e domínio próprios, CMS, cadastro de imóveis, portais, CRM e gestão de leads, landing pages, campanhas, agenda e KPIs.";
 
 export type HomeTenantSeo = { seoTitle: string; seoDescription: string } | null;
 

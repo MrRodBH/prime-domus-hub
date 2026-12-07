@@ -11,7 +11,22 @@ test("plataforma sem tenant apresenta o Real One com IA", () => {
   const seo = resolveHomeSeo(null);
   expect(seo.title).toBe("Real One — Plataforma de Gestão e Tecnologia com IA para Imobiliárias");
   expect(seo.title).toBe(PLATFORM_TITLE);
-  expect(seo.description).toContain("inteligência artificial");
+  expect(seo.description).toContain("IA");
+  for (const recurso of [
+    "site e domínio próprios",
+    "CMS",
+    "cadastro de imóveis",
+    "portais",
+    "CRM e gestão de leads",
+    "landing pages",
+    "campanhas",
+    "agenda",
+    "KPIs",
+  ]) {
+    expect(seo.description).toContain(recurso);
+  }
+  // Google corta descrições acima de ~160 caracteres.
+  expect(seo.description.length).toBeLessThanOrEqual(160);
   expect(seo.description).toBe(PLATFORM_DESCRIPTION);
 });
 

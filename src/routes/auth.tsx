@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AuthPage } from '@/components/auth/AuthPage';
-
-const PLATFORM_TITLE = 'Real One — Plataforma de Gestão e Tecnologia com IA para Imobiliárias';
-const PLATFORM_DESCRIPTION =
-  'Plataforma SaaS com inteligência artificial para imobiliárias: site e catálogo próprios, CRM com Kanban, gestão de imóveis, campanhas, domínio próprio e insights de decisão.';
+import { PLATFORM_DESCRIPTION, PLATFORM_TITLE } from '@/lib/home-seo';
 
 export const Route = createFileRoute('/auth')({
   head: () => ({ meta: [
