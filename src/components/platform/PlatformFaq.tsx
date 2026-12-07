@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { LoaderCircle, Send, Sparkles } from "lucide-react";
+import { LoaderCircle, MessageCircle, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { askPlatformFaq } from "@/lib/api/platform-faq.functions";
 import { PLATFORM_FAQ, faqQuestionSchema } from "@/lib/platform-faq";
+import { PLATFORM_WHATSAPP_URL } from "@/lib/platform-contact";
 
 export function PlatformFaq() {
   const ask = useServerFn(askPlatformFaq);
@@ -37,7 +38,14 @@ export function PlatformFaq() {
 
   return (
     <section aria-labelledby="faq-heading" className="mt-16 border-t border-border pt-12">
-      <h2 id="faq-heading" className="text-2xl font-bold">Dúvidas antes de contratar</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 id="faq-heading" className="text-2xl font-bold">Dúvidas antes de contratar</h2>
+        <Button asChild variant="outline">
+          <a href={PLATFORM_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+            <MessageCircle aria-hidden="true" className="size-4" />Falar pelo WhatsApp
+          </a>
+        </Button>
+      </div>
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
         <div className="divide-y divide-border">
           {PLATFORM_FAQ.map((item) => (

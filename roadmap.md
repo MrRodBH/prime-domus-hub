@@ -27,8 +27,8 @@
 - [ ] Contratação etapa 3: compra de teste completa pelo owner (cartão de teste) para conferir empresa criada, e-mail recebido e criação da senha
 - [ ] Stripe: cadastrar o endereço de avisos https://realone.com.br/api/public/hooks/stripe e atualizar o segredo de assinatura (owner)
 - [ ] E-mail: remetente ainda é o domínio da RM Prime (contato.rmprimeimoveis.com.br, com pendência de DNS); definir remetente do Real One
-- [ ] Contratação etapa 4: botão de WhatsApp e FAQ com IA em /planos
+- [x] Contratação etapa 4: botão de WhatsApp e FAQ com IA em /planos
 - [x] Fechar adesão: autopreenchimento ViaCEP, campos corrigíveis e proteção contra respostas atrasadas — consulta real verificada sem nova contratação
 - [x] Executar etapa 4: FAQ e assistente público com IA baseados nos planos atuais — resposta real verificada em /planos
-- [ ] Etapa 4: ativar botão WhatsApp comercial — aguarda número com DDD do owner (pergunta enviada)
+- [x] Etapa 4: ativar botão WhatsApp comercial — número informado pelo owner, link manual exclusivo do Real One
 - [ ] Contrato: informar razão social completa e CNPJ da contratada; revisão jurídica da minuta

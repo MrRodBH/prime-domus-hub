@@ -22,4 +22,6 @@ O status histórico de BCA-01 (implementação não iniciada) não prevalece sob
 - Nenhuma nova compra, empresa, conta ou mensagem a cliente foi criada para verificar CEP/FAQ.
 
 ## Menor lacuna
-Botão WhatsApp aguarda o número comercial Real One com DDD, solicitado ao owner; nenhum telefone de tenant foi reutilizado. Não declarar a etapa 4 integralmente concluída antes desse dado. Depois de salvar o número e validar o link sem enviar mensagem, o owner pode publicar as alterações.
+O owner informou o número comercial em resposta à pergunta pendente. `/planos` agora oferece “Falar pelo WhatsApp” junto ao FAQ, com código do Brasil e mensagem comercial pré-preenchida. O visitante decide enviar; nenhuma mensagem automática ou integração Meta foi adicionada. Nenhum contato de tenant foi modificado. Continuidade: documentos acima e commit fb7727af; a única lacuna desta entrega é publicar a atualização para disponibilizar o botão no domínio público.
+
+Verificação do complemento: seis testes de contato/FAQ/planos passaram; Playwright confirmou botão visível, destino `wa.me` com o número aprovado e abertura separada, no desktop e no celular sem rolagem horizontal. Nenhuma mensagem foi enviada. Regressão Round56 completa passou com JSDOM temporário; menus e permissões intactos. Preview com build OK.

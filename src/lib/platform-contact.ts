@@ -1,0 +1,2 @@
+/** Public platform contact, independent of tenant contact settings. */
+export const PLATFORM_WHATSAPP_URL = `https://wa.me/5531987008880?text=${encodeURIComponent("Olá! Gostaria de saber mais sobre os planos do Real One.")}`;
