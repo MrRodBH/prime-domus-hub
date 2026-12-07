@@ -18,6 +18,7 @@ import { Route as DemonstracaoRouteImport } from './routes/demonstracao'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as PlataformaRouteImport } from './routes/plataforma'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -178,6 +179,11 @@ const ImoveisRoute = ImoveisRouteImport.update({
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformaRoute = PlataformaRouteImport.update({
+  id: '/plataforma',
+  path: '/plataforma',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -866,6 +872,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -993,6 +1000,7 @@ export interface FileRoutesByTo {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1117,6 +1125,7 @@ export interface FileRoutesById {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1246,6 +1255,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/plataforma'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1373,6 +1383,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/plataforma'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1496,6 +1507,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/plataforma'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1625,6 +1637,7 @@ export interface RootRouteChildren {
   DesignSystemRoute: typeof DesignSystemRoute
   ImoveisRoute: typeof ImoveisRoute
   LancamentosRoute: typeof LancamentosRouteWithChildren
+  PlataformaRoute: typeof PlataformaRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1715,6 +1728,13 @@ declare module '@tanstack/react-router' {
       path: '/lancamentos'
       fullPath: '/lancamentos'
       preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataforma': {
+      id: '/plataforma'
+      path: '/plataforma'
+      fullPath: '/plataforma'
+      preLoaderRoute: typeof PlataformaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -2855,6 +2875,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignSystemRoute: DesignSystemRoute,
   ImoveisRoute: ImoveisRoute,
   LancamentosRoute: LancamentosRouteWithChildren,
+  PlataformaRoute: PlataformaRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

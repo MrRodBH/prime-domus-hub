@@ -41,8 +41,9 @@ export function resolveP0HomologationEntry(
     url.hostname = forwardedHostname;
     url.port = "";
   }
-  // Round 53: the SaaS entry is operational; hosting previews remain demonstrations.
-  url.pathname = P0_HOMOLOGATION_HOSTS.has(hostname) ? "/auth" : "/demonstracao";
+  // Owner decision 2026-12-07: the SaaS host opens its public presentation page
+  // (indexable, links to /auth); hosting previews remain demonstrations.
+  url.pathname = P0_HOMOLOGATION_HOSTS.has(hostname) ? "/plataforma" : "/demonstracao";
   url.search = "";
   url.hash = "";
   return url.toString();

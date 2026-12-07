@@ -181,12 +181,12 @@ ok(
 );
 assert.equal(
   resolveP0HomologationEntry("https://realone.com.br/"),
-  "https://realone.com.br/auth",
+  "https://realone.com.br/plataforma",
 );
 assertions += 1;
 assert.equal(
   resolveP0HomologationEntry("https://www.realone.com.br/?origem=teste"),
-  "https://www.realone.com.br/auth",
+  "https://www.realone.com.br/plataforma",
 );
 assertions += 1;
 assert.equal(
@@ -203,7 +203,7 @@ assert.equal(
 assertions += 1;
 assert.equal(
   resolveP0HomologationEntry("http://runtime-interno/", "realone.com.br"),
-  "https://realone.com.br/auth",
+  "https://realone.com.br/plataforma",
 );
 assertions += 1;
 assert.equal(
