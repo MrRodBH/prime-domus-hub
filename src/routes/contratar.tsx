@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,6 +19,8 @@ import { adhesionSchema, type AdhesionField, type AdhesionInput } from "@/lib/ad
 import { submitAdhesion } from "@/lib/api/adhesion.functions";
 import { formatMonthlyPrice, type PublicPlan } from "@/lib/public-plans";
 import { publicPlansQuery } from "@/lib/public-plans-query";
+import { lookupPostalCode } from "@/components/demo/interactive/postal-lookup";
+import { onlyDigits } from "@/lib/adhesion/documents";
 
 const TITLE = "Contratar o Real One — Termo de adesão";
 const DESCRIPTION =
@@ -212,6 +214,41 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [cepStatus, setCepStatus] = useState<{ loading: boolean; message: string }>({ loading: false, message: "" });
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  useEffect(() => {
+    const cep = onlyDigits(values.cep);
+    if (cep.length !== 8) {
+      setCepStatus({ loading: false, message: "" });
+      return;
+    }
+    const controller = new AbortController();
+    const before = valuesRef.current;
+    setCepStatus({ loading: true, message: "Consultando CEP…" });
+    const timer = setTimeout(() => {
+      void lookupPostalCode(cep, controller.signal).then((address) => {
+        if (controller.signal.aborted) return;
+        setValues((current) => {
+          if (onlyDigits(current.cep) !== cep) return current;
+          // Do not overwrite edits made while the lookup was in flight.
+          return {
+            ...current,
+            street: current.street === before.street ? address.street : current.street,
+            district: current.district === before.district ? address.district : current.district,
+            city: current.city === before.city ? address.city : current.city,
+            state: current.state === before.state ? address.region : current.state,
+          };
+        });
+        setAccepted(false);
+        setCepStatus({ loading: false, message: address.street ? "Endereço encontrado. Confira o número e o complemento." : "CEP encontrado. Informe o logradouro, bairro e número." });
+      }).catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setCepStatus({ loading: false, message: error instanceof Error ? error.message : "Consulta indisponível. Preencha o endereço manualmente." });
+      });
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [values.cep]);
   const navigate = useNavigate();
   const submit = useServerFn(submitAdhesion);
   const mutation = useMutation({
@@ -230,6 +267,7 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
 
   const set = (field: keyof FormValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+    setAccepted(false);
     setErrors((current) => ({ ...current, [field]: undefined }) as Errors);
   };
   const isCompany = values.personType === "pj";
@@ -244,6 +282,7 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (cepStatus.loading) return;
     setServerError(null);
     const parsed = adhesionSchema.safeParse({
       ...values,
@@ -400,7 +439,7 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
             <h2 className="text-lg font-semibold">3. Endereço</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-6">
               <Field id="cep" label="CEP" error={errors.cep} className="sm:col-span-2">
-                {input("cep", { inputMode: "numeric", autoComplete: "postal-code", placeholder: "00000-000" }, formatCep)}
+                {input("cep", { inputMode: "numeric", autoComplete: "postal-code", placeholder: "00000-000", maxLength: 9 }, formatCep)}
               </Field>
               <Field id="street" label="Endereço" error={errors.street} className="sm:col-span-4">
                 {input("street", { autoComplete: "address-line1", maxLength: 160 })}
@@ -421,6 +460,7 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
                 {states("state")}
               </Field>
             </div>
+            <p role="status" aria-live="polite" className="mt-3 text-sm text-muted-foreground">{cepStatus.message}</p>
           </section>
 
           <section>
@@ -474,7 +514,7 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
               {serverError}
             </p>
           ) : null}
-          <Button type="submit" size="lg" disabled={mutation.isPending || mutation.data?.ok === true}>
+          <Button type="submit" size="lg" disabled={cepStatus.loading || mutation.isPending || mutation.data?.ok === true}>
             {mutation.isPending || mutation.data?.ok ? "Abrindo o pagamento…" : "Aceitar contrato e ir para o pagamento"}
           </Button>
         </form>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PLATFORM_PUBLIC_ORIGIN } from "@/lib/platform-landing";
 import { formatMonthlyPrice, PLANS_PATH, type PublicPlan } from "@/lib/public-plans";
 import { publicPlansQuery } from "@/lib/public-plans-query";
+import { PlatformFaq } from "@/components/platform/PlatformFaq";
 
 const TITLE = "Planos Real One — Plataforma com IA para Imobiliárias";
 const DESCRIPTION =
@@ -44,7 +45,7 @@ function PlansShell({ children }: { children: React.ReactNode }) {
   return (
     <div data-platform-brand="real-one" className="min-h-screen bg-background font-sans">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link to="/plataforma" aria-label="Real One — página inicial">
             <PlatformBrand />
           </Link>
@@ -109,6 +110,7 @@ function PlansPage() {
           ))}
         </ul>
       )}
+      <PlatformFaq />
     </PlansShell>
   );
 }

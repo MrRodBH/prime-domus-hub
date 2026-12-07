@@ -63,7 +63,7 @@ window.unmount=()=>{root.unmount();qc.clear()};
  b.onResolve({filter:/support-admin-recovery.functions$/},()=>({path:'recovery',namespace:'support-mocks'}));
  b.onResolve({filter:/integrations\/supabase\/client$/},()=>({path:'auth',namespace:'support-mocks'}));
  b.onLoad({filter:/.*/,namespace:'support-mocks'},a=>({contents:a.path==='auth'?'export const supabase={};':"export const requestSupportAdminRecovery=()=>{throw Error('UNEXPECTED_RECOVERY_CALL')};",loader:'js'}));
- b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='router'?`export const createFileRoute=()=>x=>x;export const Link=()=>null;`:`export const getSuperControlPlaneSnapshot=async()=>window.fixture;export const mutatePlatformSupportCase=async({data})=>{window.calls.push(data);if(window.fail)throw Error('fixture failure');return {id:'saved'}};`,loader:'tsx',resolveDir:process.cwd()}));
+ b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='router'?`export const createFileRoute=()=>x=>x;export const Link=()=>null;`:`export const getSuperFinanceUsage=async()=>{throw Error('UNEXPECTED_FINANCE_CALL')};export const getSuperControlPlaneSnapshot=async()=>window.fixture;export const mutatePlatformSupportCase=async({data})=>{window.calls.push(data);if(window.fail)throw Error('fixture failure');return {id:'saved'}};`,loader:'tsx',resolveDir:process.cwd()}));
 }}]});
 const serviceDom = new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/super/control-plane',runScripts:'outside-only',pretendToBeVisual:true});
 try {
