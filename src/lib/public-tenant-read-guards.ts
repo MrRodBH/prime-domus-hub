@@ -43,7 +43,7 @@ export async function loadRequiredPublicRootData<TSettings, TMeta>(
 
 export function isTenantIndependentRootPath(pathname: string): boolean {
   const normalizedPathname = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const tenantIndependentPaths = ["/auth", "/reset-password", "/demonstracao", "/design-system", "/plataforma"];
+  const tenantIndependentPaths = ["/auth", "/reset-password", "/demonstracao", "/design-system", "/plataforma", "/planos"];
   const authenticatedControlPlanePrefixes = ["/admin", "/super", "/invitations"];
   const tenantScopedAdminPath = /^\/[^/]+\/(?:admin|auth)(?:\/|$)/;
   return (

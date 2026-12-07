@@ -100,15 +100,15 @@ export function PlatformLanding() {
             <div>
               <h2 className="text-2xl font-bold md:text-3xl">Conheça a plataforma por dentro</h2>
               <p className="mt-2 max-w-xl text-muted-foreground">
-                Abra a demonstração interativa ou entre com a sua conta.
+                Veja os planos ou abra a demonstração interativa.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to="/demonstracao">Ver demonstração</Link>
+                <Link to="/planos">Escolher plano</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/auth">Entrar</Link>
+                <Link to="/demonstracao">Ver demonstração</Link>
               </Button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EmptyDemoWorkspace } from "@/components/demo/interactive/EmptyDemoWorkspace";
+import { DemoWorkspace } from "@/components/demo/DemoWorkspace";
 
 export const Route = createFileRoute("/demonstracao")({
   ssr: false,
@@ -9,10 +9,10 @@ export const Route = createFileRoute("/demonstracao")({
       {
         name: "description",
         content:
-          "Demonstração interativa da plataforma Real One, iniciada vazia e preenchida pela equipe com dados fictícios.",
+          "Demonstração interativa da plataforma Real One com dados fictícios de uma imobiliária.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
-  component: EmptyDemoWorkspace,
+  component: DemoWorkspace,
 });

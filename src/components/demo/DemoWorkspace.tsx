@@ -61,7 +61,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo-rm-prime.png";
 import property1 from "@/assets/property-1.jpg";
 import property2 from "@/assets/property-2.jpg";
 import property3 from "@/assets/property-3.jpg";
@@ -1249,12 +1248,11 @@ export function DemoWorkspace() {
                 demonstração
               </Badge>
               <Button
-                variant="outline"
                 size="sm"
-                className="hidden rounded-xl sm:inline-flex"
+                className="rounded-xl bg-[#c2410c] text-white hover:bg-[#a8380a]"
                 asChild
               >
-                <Link to="/design-system">Ver padrões visuais</Link>
+                <Link to="/planos">Escolher plano</Link>
               </Button>
               <button
                 type="button"
@@ -1470,12 +1468,19 @@ function Navegacao({
           Empresa demonstrativa
         </p>
         <div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-white/7 p-3">
-          <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1">
-            <img src={logo} alt="RM Prime Imóveis" className="h-full w-full object-contain" />
+          <span
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-[#123f47]"
+          >
+            IH
           </span>
           <span className="min-w-0">
-            <strong className="block truncate text-xs text-white">RM Prime Imóveis</strong>
-            <span className="block truncate text-[10px] text-white/70">rmprimeimoveis.com.br</span>
+            <strong className="block truncate text-xs text-white">
+              {CONTEXTO_DEMONSTRACAO.tenant.nome}
+            </strong>
+            <span className="block truncate text-[10px] text-white/70">
+              {CONTEXTO_DEMONSTRACAO.tenant.dominio}
+            </span>
           </span>
         </div>
       </div>
@@ -1522,7 +1527,13 @@ function Navegacao({
           );
         })}
       </nav>
-      <div className="border-t border-white/10 p-4">
+      <div className="space-y-3 border-t border-white/10 p-4">
+        <Link
+          to="/planos"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#c2410c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#a8380a]"
+        >
+          Escolher plano <ArrowRight className="size-4" />
+        </Link>
         <Link
           to="/auth"
           className="flex items-center gap-3 rounded-xl bg-white/7 p-3 text-sm text-white/80 transition hover:bg-white/12 hover:text-white"
@@ -1531,10 +1542,8 @@ function Navegacao({
             <UserRound className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <strong className="block truncate">Acesso da equipe</strong>
-            <span className="block truncate text-[11px] text-white/70">
-              Entrar com conta autorizada
-            </span>
+            <strong className="block truncate">Já sou cliente</strong>
+            <span className="block truncate text-[11px] text-white/70">Entrar na plataforma</span>
           </span>
           <ArrowRight className="size-4" />
         </Link>
@@ -1552,16 +1561,22 @@ function AvisoDemonstracao() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-amber-950">
-            Ambiente visual com dados inteiramente fictícios
+            Demonstração com dados inteiramente fictícios
           </p>
           <p className="mt-0.5 text-xs leading-5 text-amber-900/70">
-            Use a navegação para avaliar design, gráficos, jornadas e nomenclaturas. Nenhuma ação
-            alcança clientes ou campanhas reais.
+            Navegue pelo menu e teste à vontade: nada do que você fizer aqui é salvo. Gostou?
+            Escolha o plano da sua imobiliária.
           </p>
         </div>
-        <Badge variant="outline" className="w-fit border-amber-500/30 bg-white text-amber-900">
-          Homologação visual
-        </Badge>
+        <Button
+          size="sm"
+          className="w-fit rounded-xl bg-[#c2410c] text-white hover:bg-[#a8380a]"
+          asChild
+        >
+          <Link to="/planos">
+            Escolher plano <ArrowRight className="size-4" />
+          </Link>
+        </Button>
       </div>
       <div
         className="grid border-t border-amber-400/20 bg-white/65 sm:grid-cols-2"
@@ -1615,7 +1630,7 @@ function CabecalhoPagina({
     <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b17a20]">
-          Real One · empresa RM Prime Imóveis
+          Real One · empresa {CONTEXTO_DEMONSTRACAO.tenant.nome}
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{titulo}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[#587076]">{descricao}</p>
@@ -7732,7 +7747,7 @@ function InteligenciaArtificial({
             </span>
             <div>
               <h2 className="font-semibold">Assistente Real One</h2>
-              <p className="text-xs text-[#587076]">Contexto sintético da RM Prime Imóveis</p>
+              <p className="text-xs text-[#587076]">Dados fictícios da {CONTEXTO_DEMONSTRACAO.tenant.nome}</p>
             </div>
             <Badge className="ml-auto bg-emerald-100 text-emerald-800 hover:bg-emerald-100">
               Disponível
@@ -7838,13 +7853,13 @@ function SitesEPaginas({
             <span className="size-2.5 rounded-full bg-amber-400" />
             <span className="size-2.5 rounded-full bg-emerald-400" />
             <div className="ml-3 flex-1 rounded-lg bg-white px-3 py-1.5 text-center text-[11px] text-[#587076]">
-              rmprimeimoveis.com.br/imoveis
+              {CONTEXTO_DEMONSTRACAO.tenant.dominio}/imoveis
             </div>
           </div>
           <div className="relative min-h-[430px] overflow-hidden bg-[#123f47] p-7 text-white sm:p-10">
             <div className="absolute right-[-8%] top-[-20%] size-72 rounded-full bg-[#9dd7d2]/15 blur-2xl" />
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#9dd7d2]">
-              Seleção RM Prime
+              Seleção Horizonte
             </p>
             <h2 className="mt-5 max-w-lg text-4xl leading-tight sm:text-5xl">
               Imóveis extraordinários para histórias únicas.
@@ -7858,7 +7873,7 @@ function SitesEPaginas({
               onClick={() =>
                 confirmarAcaoSintetica(
                   "Vitrine sintética aberta",
-                  "A navegação permanece dentro da prévia da RM Prime Imóveis.",
+                  "A navegação permanece dentro da prévia da empresa fictícia.",
                 )
               }
             >
