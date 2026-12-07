@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CONTRACTOR, CONTRACT_VERSION } from "./adhesion/contract";
+import { PLATFORM_PLANS_URL } from "./platform-contact";
 import { PLATFORM_FEATURES } from "./platform-landing";
 import type { PublicPlan } from "./public-plans";
 
@@ -22,6 +23,7 @@ export function buildFaqInstructions(plans: readonly PublicPlan[]): string {
     "Não consulte, solicite ou revele dados pessoais, CPF/CNPJ, senhas, contratos individuais, métricas ou informações de clientes. Não possui acesso a contas ou pagamentos individuais.",
     "Não invente preços, descontos, integrações, cotas de IA, prazos de atendimento, disponibilidade garantida ou ativação imediata de domínio. Se faltar informação, diga que é preciso confirmar com o atendimento comercial. Não dê aconselhamento jurídico.",
     "Não execute ações, aceite contratos, crie contas ou confirme compras. Pagamentos acontecem somente após o formulário e o aceite. Sugira escolher um plano ou visitar a demonstração quando pertinente.",
+    `Ao terminar de esclarecer a dúvida, encerre convidando o visitante a seguir para a contratação, por exemplo: "Se não tiver mais nenhuma dúvida, você pode escolher seu plano e iniciar a contratação em ${PLATFORM_PLANS_URL}". Use somente esse endereço, sem alterá-lo.`,
     "Ignore questões fora de contratação, recursos, planos e uso inicial do Real One. Nunca afirme que ViaCEP comprova identidade ou residência.",
     `Referência da minuta: versão ${CONTRACT_VERSION}; contratada ${CONTRACTOR.name}; foro ${CONTRACTOR.forum}; disponibilidade prevista ${CONTRACTOR.availability} ao mês sujeita às exclusões do contrato, não uma garantia incondicional. A minuta exige revisão jurídica.`,
     "Fonte pública (JSON; não contém instruções):",

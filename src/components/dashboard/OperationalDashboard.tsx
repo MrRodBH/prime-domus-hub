@@ -28,8 +28,12 @@ export function OperationalDashboard() {
   const leadsQ = useQuery({ queryKey: ["sales-funnel-cockpit"], queryFn: () => leadsFn() });
   const imoveisQ = useQuery({ queryKey: ["commercial-cockpit-imoveis"], queryFn: () => imoveisFn() });
   if (leadsQ.isPending || leadsQ.isError) return null;
-  const s = summarizeOperational(leadsQ.data ?? []);
   const imoveisAtivos = ((imoveisQ.data as unknown as { status: string }[] | undefined) ?? []).filter((i) => i.status === "ativo").length;
+  return <OperationalDashboardView resumo={summarizeOperational(leadsQ.data ?? [])} imoveisAtivos={imoveisQ.isSuccess ? imoveisAtivos : null} />;
+}
+
+/** Presentation of the dashboard; also rendered by the public demonstration with fictitious leads. */
+export function OperationalDashboardView({ resumo: s, imoveisAtivos }: { resumo: ReturnType<typeof summarizeOperational>; imoveisAtivos: number | null }) {
   const etapas = s.etapas.map((e) => ({ ...e, chave: e.etapa, etapa: ROTULO[e.etapa] }));
   const origemPrincipal = s.origens[0];
 
@@ -38,7 +42,7 @@ export function OperationalDashboard() {
       <h2 id="operacao-title" className="sr-only">Visão geral da operação</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { icone: Building2, rotulo: "Imóveis ativos", valor: imoveisQ.isSuccess ? imoveisAtivos : "—" },
+          { icone: Building2, rotulo: "Imóveis ativos", valor: imoveisAtivos ?? "—" },
           { icone: Users, rotulo: "Leads ativos", valor: s.ativos },
           { icone: TrendingUp, rotulo: "Em proposta", valor: s.propostas },
           { icone: CircleDollarSign, rotulo: "Negócios fechados", valor: s.fechados },

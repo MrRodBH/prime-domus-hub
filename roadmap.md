@@ -32,3 +32,5 @@
 - [x] Executar etapa 4: FAQ e assistente público com IA baseados nos planos atuais — resposta real verificada em /planos
 - [x] Etapa 4: ativar botão WhatsApp comercial — número informado pelo owner, link manual exclusivo do Real One
 - [ ] Contrato: informar razão social completa e CNPJ da contratada; revisão jurídica da minuta
+- [x] Demonstração fiel ao painel da empresa (menu de 11 módulos, dashboard e telas com dados fictícios) e tira-dúvidas com IA + WhatsApp — conferida no preview módulo a módulo
+- [ ] Demonstração: os 10 módulos além do Dashboard são réplicas somente leitura; revisar com o owner se alguma tela precisa de mais detalhe (ex.: ficha do lead)
