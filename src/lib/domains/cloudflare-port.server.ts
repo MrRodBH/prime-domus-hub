@@ -30,6 +30,12 @@ export interface CloudflarePort {
     domain: TenantDomainRecord;
     expectedCustomHostnameId: string;
   }): Promise<CloudflareCustomHostnameObservation>;
+  /** Same exact-id lookup; resolves null only when the provider reports the object absent. */
+  findBoundCustomHostname(input: {
+    provider: CloudflareProviderContext;
+    domain: TenantDomainRecord;
+    expectedCustomHostnameId: string;
+  }): Promise<CloudflareCustomHostnameObservation | null>;
   /** Remove only the exact server-persisted provider object id. */
   removeCustomHostname(input: {
     provider: CloudflareProviderContext;

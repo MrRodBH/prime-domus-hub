@@ -80,10 +80,10 @@ globalThis.connectionWorker = {
   async getProviderAccountForDomain(){throw Error('Provider not configured');},
   createCloudflareAdapter(){throw Error('No provider calls permitted');},
 };
-const workerNames=['bindDomainProviderObjectIdentity','claimDomainProviderBinding','completeDomainJob','enqueueDomainJob','enqueueScheduledDomainReconciliationJobs','getCurrentOwnershipChallenge','getDomainProviderIdentityBinding','getProviderAccountForDomain','getTenantDomain','leaseDomainJobs','markDomainProviderClaimAmbiguous','patchDomainMetadata','releaseDomainProviderClaim','transitionTenantDomain','updateDomainProviderObservation','verifyOwnershipObservation','observeDnsTxt','observeDnsCname','observeDnsIpv4','isPublicIpv4','observeCustomerCname','createCloudflareAdapter','reconcileDomain'];
+const workerNames=['bindDomainProviderObjectIdentity','claimDomainProviderBinding','completeDomainJob','enqueueDomainJob','enqueueScheduledDomainReconciliationJobs','getCurrentOwnershipChallenge','getDomainProviderIdentityBinding','getProviderAccountForDomain','getTenantDomain','leaseDomainJobs','markDomainProviderClaimAmbiguous','patchDomainMetadata','reclaimAbsentDomainProviderBinding','releaseDomainProviderClaim','transitionTenantDomain','updateDomainProviderObservation','verifyOwnershipObservation','observeDnsTxt','observeDnsCname','observeDnsIpv4','isPublicIpv4','observeCustomerCname','createCloudflareAdapter','reconcileDomain'];
 const worker=await bundle('src/lib/domains/domain-jobs.server.ts',{name:'worker-fixture',setup(b){
   b.onResolve({filter:/(domain-repository|dns-observation|cloudflare-adapter|domain-reconciliation)\.server$/},a=>({path:a.path,namespace:'fixture'}));
-  b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export const {${workerNames.join(',')}}=globalThis.connectionWorker;`,loader:'js'}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:workerNames.map(n=>`export const ${n}=(...a)=>globalThis.connectionWorker.${n}(...a);`).join('\n'),loader:'js'}));
 }});
 const run=()=>worker.processScheduledDomainJobs({runtimeEnv:{DCA01_MANAGED_CNAME_TARGET:'sites.fixture.com'},leaseOwner:'fixture-executor'});
 reset([job,{...job,id:'old-retry'}]);let result=await run();
@@ -95,6 +95,41 @@ reset([job],{...domain,tenantId:'other-tenant'});await run();assert.deepEqual(tr
 reset([{...job,operationType:'observe_required_dns'}],{...domain,status:'pending_dns_configuration',metadata:{required_dns_plan:{hostname:domain.normalizedHostname,generation:1,recordType:'CNAME',targetHostname:'sites.fixture.com'}}});
 await run();assert.equal(current.status,'pending_dns_configuration');assert.deepEqual(transitions,[]);assert.equal(completions[0].outcome,'retry_wait');
 reset([{...job,operationType:'provision_provider_binding'}],{...domain,status:'pending_cloudflare_provisioning'});await run();assert.notEqual(current.status,'active');assert.equal(continuations.length,0);
+
+// A bound provider object that the provider reports absent (exact id) is
+// released and recreated in automatic mode only; other failures keep it bound.
+{
+  const saved={...globalThis.connectionWorker};
+  const scenario=async({mode='api_automated',found=false,observeError=null})=>{
+    const log=[];
+    let binding={id:'b1',bindingState:'bound',customHostnameId:'old-object-1'};
+    Object.assign(globalThis.connectionWorker,{
+      async getProviderAccountForDomain(){return {id:'account-1',accountIdentifier:'acct',credentialReference:'env:CF',enabled:true,zoneId:'delivery-zone-1'};},
+      async claimDomainProviderBinding(){return structuredClone(binding);},
+      async reclaimAbsentDomainProviderBinding(i){assert.equal(i.absentCustomHostnameId,'old-object-1');assert.equal(i.domain.tenantId,'tenant-a');log.push('reclaim');binding={id:'b1',bindingState:'claimed',customHostnameId:null};return binding;},
+      async bindDomainProviderObjectIdentity(i){log.push('bind:'+i.customHostnameId);return binding;},
+      async updateDomainProviderObservation(){log.push('update');return binding;},
+      async releaseDomainProviderClaim(){log.push('release');},
+      createCloudflareAdapter(){return {
+        async findBoundCustomHostname(i){assert.equal(i.expectedCustomHostnameId,'old-object-1');log.push('observe');if(observeError)throw observeError;if(!found)return null;return {id:'old-object-1',hostname:current.normalizedHostname,status:'active',sslStatus:'active',version:null};},
+        async provisionCustomHostname(i){log.push('create');return {id:'new-object-2',hostname:i.domain.normalizedHostname,status:'pending',sslStatus:'initializing',version:null};},
+      };},
+    });
+    reset([{...job,operationType:'provision_provider_binding'}],{...domain,status:'pending_cloudflare_provisioning',executionMode:mode});
+    pendingJobs=pendingJobs.map(j=>({...j,executionMode:mode}));
+    await run();
+    return log;
+  };
+  let log=await scenario({});
+  assert.deepEqual(log,['observe','reclaim','create','bind:new-object-2']);assert.deepEqual(transitions,['pending_ssl']);assert.equal(continuations.length,1);
+  log=await scenario({found:true});
+  assert.deepEqual(log,['observe','update']);assert.deepEqual(transitions,['pending_ssl']);
+  log=await scenario({observeError:Error('provider unavailable')});
+  assert.deepEqual(log,['observe']);assert.deepEqual(transitions,[]);
+  log=await scenario({mode:'manual_assisted'});
+  assert.deepEqual(log,['observe']);assert.deepEqual(transitions,['failed']);
+  Object.assign(globalThis.connectionWorker,saved);
+}
 
 reset([{...job,operationType:'observe_ownership_dns',payload:{ownershipChallengeId:'proof-current',challengeVersion:3}}],{...domain,status:'pending_ownership_verification'});
 assert.equal((await run()).retried,1);assert.equal(current.status,'pending_ownership_verification');assert.equal(continuations.length,0);

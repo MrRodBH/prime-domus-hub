@@ -8875,6 +8875,43 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      dca02_reclaim_absent_domain_provider_binding: {
+        Args: {
+          _absent_custom_hostname_id: string
+          _domain_id: string
+          _expected_generation: number
+          _expected_lock_version: number
+          _provider_account_id: string
+          _provisioning_key: string
+          _tenant_id: string
+          _zone_id: string
+        }
+        Returns: {
+          binding_state: string
+          created_at: string
+          custom_hostname_id: string | null
+          domain_id: string
+          generation: number
+          id: string
+          identity_bound_at: string | null
+          observed_at: string | null
+          provider_account_id: string
+          provider_detail_sanitized: NonNullable<Json>
+          provider_status: string | null
+          provider_version: string | null
+          provisioning_key: string
+          ssl_status: string | null
+          tenant_id: string
+          updated_at: string
+          zone_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "domain_provider_bindings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       dca02_release_domain_provider_claim: {
         Args: {
           _domain_id: string
