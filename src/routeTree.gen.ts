@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AnuncieRouteImport } from './routes/anuncie'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as ContratarRouteImport } from './routes/contratar'
 import { Route as DemonstracaoRouteImport } from './routes/demonstracao'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
@@ -160,6 +161,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContatoRoute = ContatoRouteImport.update({
   id: '/contato',
   path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratarRoute = ContratarRouteImport.update({
+  id: '/contratar',
+  path: '/contratar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemonstracaoRoute = DemonstracaoRouteImport.update({
@@ -874,6 +880,7 @@ export interface FileRoutesByFullPath {
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
+  '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
@@ -1003,6 +1010,7 @@ export interface FileRoutesByTo {
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
+  '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
@@ -1129,6 +1137,7 @@ export interface FileRoutesById {
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
   '/contato': typeof ContatoRoute
+  '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
@@ -1260,6 +1269,7 @@ export interface FileRouteTypes {
     | '/anuncie'
     | '/auth'
     | '/contato'
+    | '/contratar'
     | '/demonstracao'
     | '/design-system'
     | '/imoveis'
@@ -1389,6 +1399,7 @@ export interface FileRouteTypes {
     | '/anuncie'
     | '/auth'
     | '/contato'
+    | '/contratar'
     | '/demonstracao'
     | '/design-system'
     | '/imoveis'
@@ -1514,6 +1525,7 @@ export interface FileRouteTypes {
     | '/anuncie'
     | '/auth'
     | '/contato'
+    | '/contratar'
     | '/demonstracao'
     | '/design-system'
     | '/imoveis'
@@ -1645,6 +1657,7 @@ export interface RootRouteChildren {
   AnuncieRoute: typeof AnuncieRoute
   AuthRoute: typeof AuthRoute
   ContatoRoute: typeof ContatoRoute
+  ContratarRoute: typeof ContratarRoute
   DemonstracaoRoute: typeof DemonstracaoRoute
   DesignSystemRoute: typeof DesignSystemRoute
   ImoveisRoute: typeof ImoveisRoute
@@ -1713,6 +1726,13 @@ declare module '@tanstack/react-router' {
       path: '/contato'
       fullPath: '/contato'
       preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contratar': {
+      id: '/contratar'
+      path: '/contratar'
+      fullPath: '/contratar'
+      preLoaderRoute: typeof ContratarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demonstracao': {
@@ -2891,6 +2911,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnuncieRoute: AnuncieRoute,
   AuthRoute: AuthRoute,
   ContatoRoute: ContatoRoute,
+  ContratarRoute: ContratarRoute,
   DemonstracaoRoute: DemonstracaoRoute,
   DesignSystemRoute: DesignSystemRoute,
   ImoveisRoute: ImoveisRoute,

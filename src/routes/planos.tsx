@@ -1,21 +1,17 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { PlatformBrand } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
-import { listPublicPlans } from "@/lib/api/public-plans.functions";
 import { PLATFORM_PUBLIC_ORIGIN } from "@/lib/platform-landing";
 import { formatMonthlyPrice, PLANS_PATH, type PublicPlan } from "@/lib/public-plans";
+import { publicPlansQuery } from "@/lib/public-plans-query";
 
 const TITLE = "Planos Real One — Plataforma com IA para Imobiliárias";
 const DESCRIPTION =
   "Conheça os planos do Real One: site e domínio próprios, cadastro de imóveis, CRM, campanhas e indicadores com IA para a sua imobiliária.";
 const PAGE_URL = `${PLATFORM_PUBLIC_ORIGIN}${PLANS_PATH}`;
 
-const plansQuery = queryOptions({
-  queryKey: ["public-plans"],
-  queryFn: () => listPublicPlans(),
-});
 
 export const Route = createFileRoute("/planos")({
   head: () => ({
@@ -38,7 +34,7 @@ export const Route = createFileRoute("/planos")({
       },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(plansQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicPlansQuery),
   component: PlansPage,
   errorComponent: PlansError,
   notFoundComponent: () => <PlansShell><p className="text-muted-foreground">Página não encontrada.</p></PlansShell>,
@@ -90,7 +86,7 @@ function PlansError({ reset }: ErrorComponentProps) {
 }
 
 function PlansPage() {
-  const { data: plans } = useSuspenseQuery(plansQuery);
+  const { data: plans } = useSuspenseQuery(publicPlansQuery);
   return (
     <PlansShell>
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -142,7 +138,7 @@ function PlanCard({ plan }: { plan: PublicPlan }) {
         ))}
       </ul>
       {plan.features.length > 0 ? (
-        <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
+        <ul className="mt-6 flex-1 space-y-2 text-sm text-muted-foreground">
           {plan.features.map((feature) => (
             <li key={feature} className="flex gap-2">
               <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground" />
@@ -151,6 +147,11 @@ function PlanCard({ plan }: { plan: PublicPlan }) {
           ))}
         </ul>
       ) : null}
+      <Button asChild className="mt-8 w-full">
+        <Link to="/contratar" search={{ plano: plan.code }}>
+          Contratar {plan.name}
+        </Link>
+      </Button>
     </li>
   );
 }

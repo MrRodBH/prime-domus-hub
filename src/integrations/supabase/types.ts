@@ -1474,6 +1474,96 @@ export type Database = {
           },
         ]
       }
+      commercial_adhesion_requests: {
+        Row: {
+          accepted_at: string
+          accepted_ip: string | null
+          accepted_user_agent: string | null
+          address: NonNullable<Json>
+          contract_sha256: string
+          contract_text: string
+          contract_version: string
+          created_at: string
+          creci: string
+          creci_uf: string
+          document: string
+          email: string
+          id: string
+          legal_name: string
+          person_type: string
+          plan_id: string
+          plan_snapshot: NonNullable<Json>
+          protocol: string
+          responsible_cpf: string | null
+          responsible_name: string | null
+          status: string
+          trade_name: string | null
+          updated_at: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          accepted_ip?: string | null
+          accepted_user_agent?: string | null
+          address: NonNullable<Json>
+          contract_sha256: string
+          contract_text: string
+          contract_version: string
+          created_at?: string
+          creci: string
+          creci_uf: string
+          document: string
+          email: string
+          id?: string
+          legal_name: string
+          person_type: string
+          plan_id: string
+          plan_snapshot: NonNullable<Json>
+          protocol: string
+          responsible_cpf?: string | null
+          responsible_name?: string | null
+          status?: string
+          trade_name?: string | null
+          updated_at?: string
+          whatsapp: string
+        }
+        Update: {
+          accepted_at?: string
+          accepted_ip?: string | null
+          accepted_user_agent?: string | null
+          address?: NonNullable<Json>
+          contract_sha256?: string
+          contract_text?: string
+          contract_version?: string
+          created_at?: string
+          creci?: string
+          creci_uf?: string
+          document?: string
+          email?: string
+          id?: string
+          legal_name?: string
+          person_type?: string
+          plan_id?: string
+          plan_snapshot?: NonNullable<Json>
+          protocol?: string
+          responsible_cpf?: string | null
+          responsible_name?: string | null
+          status?: string
+          trade_name?: string | null
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_adhesion_requests_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commercial_charge_intents: {
         Row: {
           amount_total_minor: number
