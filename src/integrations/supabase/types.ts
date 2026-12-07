@@ -1483,12 +1483,14 @@ export type Database = {
           checkout_created_at: string | null
           contract_sha256: string
           contract_text: string
+          contract_token_hash: string | null
           contract_version: string
           created_at: string
           creci: string
           creci_uf: string
           document: string
           email: string
+          fulfillment_note: string | null
           id: string
           legal_name: string
           paid_at: string | null
@@ -1499,11 +1501,16 @@ export type Database = {
           protocol: string
           provider_checkout_ref: string | null
           provider_code: string | null
+          provider_customer_ref: string | null
+          provider_subscription_ref: string | null
+          provisioned_at: string | null
           responsible_cpf: string | null
           responsible_name: string | null
           status: string
+          tenant_id: string | null
           trade_name: string | null
           updated_at: string
+          welcome_sent_at: string | null
           whatsapp: string
         }
         ComputedFields: never
@@ -1515,12 +1522,14 @@ export type Database = {
           checkout_created_at?: string | null
           contract_sha256: string
           contract_text: string
+          contract_token_hash?: string | null
           contract_version: string
           created_at?: string
           creci: string
           creci_uf: string
           document: string
           email: string
+          fulfillment_note?: string | null
           id?: string
           legal_name: string
           paid_at?: string | null
@@ -1531,11 +1540,16 @@ export type Database = {
           protocol: string
           provider_checkout_ref?: string | null
           provider_code?: string | null
+          provider_customer_ref?: string | null
+          provider_subscription_ref?: string | null
+          provisioned_at?: string | null
           responsible_cpf?: string | null
           responsible_name?: string | null
           status?: string
+          tenant_id?: string | null
           trade_name?: string | null
           updated_at?: string
+          welcome_sent_at?: string | null
           whatsapp: string
         }
         Update: {
@@ -1546,12 +1560,14 @@ export type Database = {
           checkout_created_at?: string | null
           contract_sha256?: string
           contract_text?: string
+          contract_token_hash?: string | null
           contract_version?: string
           created_at?: string
           creci?: string
           creci_uf?: string
           document?: string
           email?: string
+          fulfillment_note?: string | null
           id?: string
           legal_name?: string
           paid_at?: string | null
@@ -1562,11 +1578,16 @@ export type Database = {
           protocol?: string
           provider_checkout_ref?: string | null
           provider_code?: string | null
+          provider_customer_ref?: string | null
+          provider_subscription_ref?: string | null
+          provisioned_at?: string | null
           responsible_cpf?: string | null
           responsible_name?: string | null
           status?: string
+          tenant_id?: string | null
           trade_name?: string | null
           updated_at?: string
+          welcome_sent_at?: string | null
           whatsapp?: string
         }
         Relationships: [
@@ -1590,6 +1611,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "billing_provider_definitions"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "commercial_adhesion_requests_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -9482,6 +9510,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      provision_adhesion_tenant: {
+        Args: {
+          p_adhesion: string
+          p_customer_ref: string
+          p_slug: string
+          p_subscription_ref: string
+        }
+        Returns: Json
       }
       provision_authorized_tenant_product_baselines: {
         Args: {

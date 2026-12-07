@@ -92,6 +92,13 @@
       "when": 1796670802004,
       "tag": "0012_adhesion_checkout_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796673067371,
+      "tag": "0013_adhesion_fulfillment",
+      "breakpoints": true
     }
   ]
 }

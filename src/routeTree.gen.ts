@@ -117,7 +117,9 @@ import { Route as AuthenticatedAdminLancamentosIdRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminLancamentosNovoRouteImport } from './routes/_authenticated.admin.lancamentos.novo'
 import { Route as AuthenticatedAdminPaginasIndexRouteImport } from './routes/_authenticated.admin.paginas.index'
 import { Route as AuthenticatedAdminPaginasIdRouteImport } from './routes/_authenticated.admin.paginas.$id'
+import { Route as ApiPublicAdhesionContractTokenRouteImport } from './routes/api/public/adhesion-contract.$token'
 import { Route as ApiPublicHooksPortalDlqRetryRouteImport } from './routes/api/public/hooks/portal-dlq-retry'
+import { Route as ApiPublicHooksStripeRouteImport } from './routes/api/public/hooks/stripe'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -750,12 +752,23 @@ const AuthenticatedAdminPaginasIdRoute =
     path: '/paginas/$id',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicAdhesionContractTokenRoute =
+  ApiPublicAdhesionContractTokenRouteImport.update({
+    id: '/api/public/adhesion-contract/$token',
+    path: '/api/public/adhesion-contract/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPortalDlqRetryRoute =
   ApiPublicHooksPortalDlqRetryRouteImport.update({
     id: '/api/public/hooks/portal-dlq-retry',
     path: '/api/public/hooks/portal-dlq-retry',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksStripeRoute = ApiPublicHooksStripeRouteImport.update({
+  id: '/api/public/hooks/stripe',
+  path: '/api/public/hooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -982,7 +995,9 @@ export interface FileRoutesByFullPath {
   '/admin/lancamentos/$id': typeof AuthenticatedAdminLancamentosIdRoute
   '/admin/lancamentos/novo': typeof AuthenticatedAdminLancamentosNovoRoute
   '/admin/paginas/$id': typeof AuthenticatedAdminPaginasIdRoute
+  '/api/public/adhesion-contract/$token': typeof ApiPublicAdhesionContractTokenRoute
   '/api/public/hooks/portal-dlq-retry': typeof ApiPublicHooksPortalDlqRetryRoute
+  '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1108,7 +1123,9 @@ export interface FileRoutesByTo {
   '/admin/lancamentos/$id': typeof AuthenticatedAdminLancamentosIdRoute
   '/admin/lancamentos/novo': typeof AuthenticatedAdminLancamentosNovoRoute
   '/admin/paginas/$id': typeof AuthenticatedAdminPaginasIdRoute
+  '/api/public/adhesion-contract/$token': typeof ApiPublicAdhesionContractTokenRoute
   '/api/public/hooks/portal-dlq-retry': typeof ApiPublicHooksPortalDlqRetryRoute
+  '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1241,7 +1258,9 @@ export interface FileRoutesById {
   '/_authenticated/admin/lancamentos/$id': typeof AuthenticatedAdminLancamentosIdRoute
   '/_authenticated/admin/lancamentos/novo': typeof AuthenticatedAdminLancamentosNovoRoute
   '/_authenticated/admin/paginas/$id': typeof AuthenticatedAdminPaginasIdRoute
+  '/api/public/adhesion-contract/$token': typeof ApiPublicAdhesionContractTokenRoute
   '/api/public/hooks/portal-dlq-retry': typeof ApiPublicHooksPortalDlqRetryRoute
+  '/api/public/hooks/stripe': typeof ApiPublicHooksStripeRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1374,7 +1393,9 @@ export interface FileRouteTypes {
     | '/admin/lancamentos/$id'
     | '/admin/lancamentos/novo'
     | '/admin/paginas/$id'
+    | '/api/public/adhesion-contract/$token'
     | '/api/public/hooks/portal-dlq-retry'
+    | '/api/public/hooks/stripe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1500,7 +1521,9 @@ export interface FileRouteTypes {
     | '/admin/lancamentos/$id'
     | '/admin/lancamentos/novo'
     | '/admin/paginas/$id'
+    | '/api/public/adhesion-contract/$token'
     | '/api/public/hooks/portal-dlq-retry'
+    | '/api/public/hooks/stripe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1632,7 +1655,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/lancamentos/$id'
     | '/_authenticated/admin/lancamentos/novo'
     | '/_authenticated/admin/paginas/$id'
+    | '/api/public/adhesion-contract/$token'
     | '/api/public/hooks/portal-dlq-retry'
+    | '/api/public/hooks/stripe'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1695,7 +1720,9 @@ export interface RootRouteChildren {
   ApiInternalSpr03ManagedSecretProvisionRoute: typeof ApiInternalSpr03ManagedSecretProvisionRoute
   ApiPublicPortalLeadsRoute: typeof ApiPublicPortalLeadsRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicAdhesionContractTokenRoute: typeof ApiPublicAdhesionContractTokenRoute
   ApiPublicHooksPortalDlqRetryRoute: typeof ApiPublicHooksPortalDlqRetryRoute
+  ApiPublicHooksStripeRoute: typeof ApiPublicHooksStripeRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -2462,11 +2489,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaginasIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/adhesion-contract/$token': {
+      id: '/api/public/adhesion-contract/$token'
+      path: '/api/public/adhesion-contract/$token'
+      fullPath: '/api/public/adhesion-contract/$token'
+      preLoaderRoute: typeof ApiPublicAdhesionContractTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/portal-dlq-retry': {
       id: '/api/public/hooks/portal-dlq-retry'
       path: '/api/public/hooks/portal-dlq-retry'
       fullPath: '/api/public/hooks/portal-dlq-retry'
       preLoaderRoute: typeof ApiPublicHooksPortalDlqRetryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/stripe': {
+      id: '/api/public/hooks/stripe'
+      path: '/api/public/hooks/stripe'
+      fullPath: '/api/public/hooks/stripe'
+      preLoaderRoute: typeof ApiPublicHooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/auth/preview': {
@@ -2961,7 +3002,9 @@ const rootRouteChildren: RootRouteChildren = {
     ApiInternalSpr03ManagedSecretProvisionRoute,
   ApiPublicPortalLeadsRoute: ApiPublicPortalLeadsRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicAdhesionContractTokenRoute: ApiPublicAdhesionContractTokenRoute,
   ApiPublicHooksPortalDlqRetryRoute: ApiPublicHooksPortalDlqRetryRoute,
+  ApiPublicHooksStripeRoute: ApiPublicHooksStripeRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

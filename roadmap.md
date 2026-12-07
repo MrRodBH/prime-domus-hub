@@ -21,8 +21,11 @@
 - [ ] Convites de acesso aos 4 corretores (aguarda autorização do owner)
 - [x] Contratação etapa 1: formulário de adesão (PF/PJ, CRECI + UF) e minuta do contrato com aceite registrado em /contratar
 - [x] Contratação etapa 1: % de disponibilidade do contrato definido em 99% (a hospedagem não publica garantia formal)
-- [ ] Contratação etapa 2: pagamento recorrente (Stripe) após o aceite — código pronto (aceite → sessão de pagamento → /pagamento); aguarda o owner liberar na chave restrita da Stripe a escrita de Produtos, Preços e Sessões de Checkout para testar o pagamento de ponta a ponta
+- [x] Contratação etapa 2: pagamento recorrente (Stripe) após o aceite — pagamento aberto de ponta a ponta no preview com a chave de teste
 - [ ] Stripe: a chave atual é de teste; trocar pela chave de produção antes de vender
-- [ ] Contratação etapa 3: confirmação do pagamento, PDF do contrato por e-mail, boas-vindas e criação da empresa
+- [x] Contratação etapa 3: confirmação do pagamento (aviso assinado da Stripe + conferência na página de pagamento), criação automática da empresa/assinatura/convite do primeiro Admin, contrato em PDF por link e e-mail de boas-vindas — peças verificadas isoladamente no preview
+- [ ] Contratação etapa 3: compra de teste completa pelo owner (cartão de teste) para conferir empresa criada, e-mail recebido e criação da senha
+- [ ] Stripe: cadastrar o endereço de avisos https://realone.com.br/api/public/hooks/stripe e atualizar o segredo de assinatura (owner)
+- [ ] E-mail: remetente ainda é o domínio da RM Prime (contato.rmprimeimoveis.com.br, com pendência de DNS); definir remetente do Real One
 - [ ] Contratação etapa 4: botão de WhatsApp e FAQ com IA em /planos
 - [ ] Contrato: informar razão social completa e CNPJ da contratada; revisão jurídica da minuta

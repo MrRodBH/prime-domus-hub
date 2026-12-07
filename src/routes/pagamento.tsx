@@ -144,8 +144,9 @@ function PaymentPage() {
           <CheckCircle2 aria-hidden="true" className="size-12 text-primary" />
           <h1 className="mt-4 text-3xl font-bold">Pagamento confirmado</h1>
           <p className="mt-3 text-muted-foreground">
-            Recebemos o pagamento da sua assinatura. Guarde o protocolo: o envio do contrato e a
-            liberação do seu acesso são a etapa seguinte.
+            Recebemos o pagamento da sua assinatura. Enviamos para o e-mail informado no contrato a
+            cópia do contrato em PDF e o link para criar sua senha de acesso. Se não encontrar a
+            mensagem em alguns minutos, confira a caixa de spam e guarde o protocolo abaixo.
           </p>
           {summary}
         </div>

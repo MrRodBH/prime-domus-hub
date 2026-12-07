@@ -5,14 +5,17 @@ import {
   type BillingProvider,
   type CheckoutInput,
   type CheckoutSession,
+  type NormalizedBillingEvent,
   type RecurringPriceInput,
 } from "./billing-provider";
 import {
   checkoutParams,
   encodeForm,
+  normalizeStripeEvent,
   priceParams,
   productId,
   readCheckoutSession,
+  verifyStripeSignature,
   type FormValue,
 } from "./stripe-params";
 
@@ -64,5 +67,16 @@ export const stripeProvider: BillingProvider = {
 
   async retrieveCheckoutSession(ref: string): Promise<CheckoutSession> {
     return readCheckoutSession(await call("GET", `/checkout/sessions/${encodeURIComponent(ref)}`));
+  },
+
+  async parseWebhook(rawBody: string, signature: string | null): Promise<NormalizedBillingEvent | null> {
+    const secret = process.env["STRIPE_WEBHOOK_SECRET"];
+    if (!secret) throw new BillingProviderError("STRIPE_WEBHOOK_SECRET is not configured", "not_configured");
+    if (!(await verifyStripeSignature(rawBody, signature, secret, Math.floor(Date.now() / 1000)))) return null;
+    try {
+      return normalizeStripeEvent(JSON.parse(rawBody));
+    } catch {
+      return null;
+    }
   },
 };

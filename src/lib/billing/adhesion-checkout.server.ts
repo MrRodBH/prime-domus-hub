@@ -4,7 +4,7 @@ import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { PLATFORM_PUBLIC_ORIGIN } from "@/lib/platform-landing";
 import { rateLimit } from "@/lib/rate-limit.server";
-import { safeReturnOrigin, type BillingProvider } from "./billing-provider";
+import { safeReturnOrigin, type BillingProvider, type CheckoutSession } from "./billing-provider";
 import { stripeProvider } from "./stripe-adapter.server";
 
 const provider: BillingProvider = stripeProvider;
@@ -119,13 +119,15 @@ async function ensureProviderPrice(row: Adhesion, name: string, amount: number) 
   return { planPriceId, priceRef };
 }
 
-async function markPaid(row: Adhesion): Promise<void> {
-  const { error } = await supabaseAdmin
-    .from("commercial_adhesion_requests")
-    .update({ status: "paid", paid_at: new Date().toISOString() })
-    .eq("id", row.id)
-    .eq("status", "awaiting_payment");
-  if (error) console.error("adhesion markPaid failed", error.message);
+/** Payment confirmed by the provider: mark it, create the company and send the welcome e-mail. */
+async function confirmPaid(row: Adhesion, session: CheckoutSession): Promise<void> {
+  try {
+    const { fulfillAdhesion } = await import("@/lib/adhesion/fulfillment.server");
+    await fulfillAdhesion(row.id, { customerRef: session.customerRef, subscriptionRef: session.subscriptionRef });
+  } catch (error) {
+    // The payment notice from the provider retries this; the visitor still sees "paid".
+    console.error("adhesion fulfillment failed", error instanceof Error ? error.message : "unknown");
+  }
 }
 
 export async function startAdhesionCheckout(protocol: string, skipLimit = false): Promise<CheckoutStart> {
@@ -141,7 +143,7 @@ export async function startAdhesionCheckout(protocol: string, skipLimit = false)
     if (row.provider_checkout_ref) {
       const current = await provider.retrieveCheckoutSession(row.provider_checkout_ref);
       if (current.state === "paid") {
-        await markPaid(row);
+        await confirmPaid(row, current);
         return { ok: false, paid: true, error: "Este protocolo já está pago." };
       }
       if (current.state === "open" && current.url) return { ok: true, url: current.url };
@@ -193,8 +195,9 @@ export async function getAdhesionPayment(protocol: string): Promise<AdhesionPaym
     row.status === "paid" ? "paid" : row.status === "awaiting_payment" ? "awaiting_payment" : "closed";
   if (status === "awaiting_payment" && row.provider_checkout_ref) {
     try {
-      if ((await provider.retrieveCheckoutSession(row.provider_checkout_ref)).state === "paid") {
-        await markPaid(row);
+      const session = await provider.retrieveCheckoutSession(row.provider_checkout_ref);
+      if (session.state === "paid") {
+        await confirmPaid(row, session);
         status = "paid";
       }
     } catch (error) {
