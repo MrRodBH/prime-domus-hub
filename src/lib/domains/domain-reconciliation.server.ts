@@ -22,6 +22,11 @@ import {
 import { createCloudflareAdapter } from "./cloudflare-adapter.server";
 import { DomainError, sanitizeDomainObject } from "./domain-errors";
 
+/** Provider states meaning the exact hostname is no longer served by our provider object. */
+export function isProviderObjectSuperseded(binding: { providerStatus?: string | null; sslStatus?: string | null }): boolean {
+  return binding.providerStatus === "moved" || binding.providerStatus === "deleted" || binding.sslStatus === "deleted";
+}
+
 export async function buildCurrentGenerationEvidence(domain: TenantDomainRecord): Promise<DomainEvidence> {
   let normalizedHostnameValid = false;
   try {
@@ -50,6 +55,15 @@ export async function buildCurrentGenerationEvidence(domain: TenantDomainRecord)
       ),
     ).length === 1;
   const metadata = domain.metadata;
+  // The hosting platform's own edge can take over an exact hostname; the provider then reports
+  // our object as moved/deleted. Only a fresh signed HTTPS proof over verified TLS replaces it.
+  const hostingEdgeVerified = !!binding
+    && binding.generation === domain.generation
+    && binding.bindingState === "bound"
+    && !!binding.customHostnameId
+    && isProviderObjectSuperseded(binding)
+    && metadata.edge_routing_authority === "hosting_platform"
+    && metadata.routing_verified_generation === domain.generation;
 
   return {
     normalizedHostnameValid,
@@ -62,10 +76,10 @@ export async function buildCurrentGenerationEvidence(domain: TenantDomainRecord)
       binding?.generation === domain.generation
       && binding.bindingState === "bound"
       && !!binding.customHostnameId
-      && binding.providerStatus === "active",
+      && (binding.providerStatus === "active" || hostingEdgeVerified),
     sslStatusActive:
       binding?.bindingState === "bound"
-      && binding.sslStatus === "active",
+      && (binding.sslStatus === "active" || hostingEdgeVerified),
     canonicalOrAliasBindingValid,
     enabled: domain.enabled,
     reconciliationCurrentGenerationSuccess:
@@ -125,13 +139,23 @@ export async function reconcileDomain(input: {
   let routingVerified = false;
   if (binding?.bindingState === "bound" && binding.customHostnameId) {
     const observedBinding = await getDomainProviderIdentityBinding(current);
-    if (observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active") {
+    const providerServing = observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active";
+    const hostingEdge = !providerServing && !!observedBinding && isProviderObjectSuperseded(observedBinding);
+    if (providerServing || hostingEdge) {
       try {
-        await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
+        // The managed CNAME plan describes the provider path only; the hosting edge is proven end to end.
+        if (providerServing) await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
         await observeDomainRouting(current, await listTenantDomains(current.tenantId), input.runtimeEnv ?? {});
         routingVerified = true;
+        current = await patchDomainMetadata({
+          domain: current,
+          patch: {
+            routing_verified_generation: current.generation,
+            edge_routing_authority: hostingEdge ? "hosting_platform" : "provider_binding",
+          },
+        });
       } catch (error) {
-        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, last_reconciliation_success: false } });
+        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, edge_routing_authority: null, last_reconciliation_success: false } });
         if (current.status === "active") await transitionTenantDomain({ authority: input.authority, domain: current, to: "degraded" });
         throw error;
       }

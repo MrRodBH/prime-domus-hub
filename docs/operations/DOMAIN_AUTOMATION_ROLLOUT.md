@@ -76,3 +76,9 @@ Sources: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-f
 ## Managed packager correction (2026-09-14)
 
 The real native deployer rejected the reviewed bundle with Module not found because it excludes ignored files. The canonical generated sibling is therefore tracked, with a CI equality check against a fresh deterministic build. This supersedes the earlier exclusion rule: every processor source change requires node scripts/domains/build-edge.mjs and inclusion of the resulting artifact in its PR. Deploy the tracked index and generated sibling together, with no temporary .gitignore edits or Lovable Git operations. Domain authority, scheduling and secrets remain unchanged. The native deployment of the corrected artifact remains required; a successful local build is not a successful live deployment.
+
+## 2026-12-07 — RM Prime activation evidence and operator step
+
+- `rmprimeimoveis.com.br`: connected in the hosting project; provider object `moved`; signed routing proof 204; reconciliation job `534615f6-48be-4364-b3b8-e9cb92b6a48e` succeeded → `active`; public catalogue returns 200.
+- `www.rmprimeimoveis.com.br`: still 403 at the hosting origin. Operator step: in the customer DNS zone replace `www` CNAME `sites.realone.com.br` with `A 185.41.148.145` (DNS only) so the hosting project finishes connecting it; the alias then activates through the same signed proof (308 to canonical).
+- For every new customer hostname: the SaaS owner also adds it in the hosting project's Domains settings (see ADR amendment).

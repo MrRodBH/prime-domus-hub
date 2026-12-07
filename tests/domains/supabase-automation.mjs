@@ -195,6 +195,11 @@ for(let i=1;i<=3;i++){
  reset();routingFailure=true;await assert.rejects(run);assert.deepEqual(transitions,[]);assert.equal(reconciled.metadata.last_reconciliation_success,false);
  reset();reconciled.status='active';routingFailure=true;await assert.rejects(run);assert.deepEqual(transitions,['degraded']);
  reset();bindingState.providerAccountId='another-provider';await assert.rejects(run);assert.deepEqual(transitions,[]);
+ // Hosting edge took the exact hostname over: only the signed HTTPS proof may replace provider status.
+ reset();bindingState.providerStatus='moved';bindingState.sslStatus='deleted';await run();assert.deepEqual(transitions,['active']);assert.equal(reconciled.metadata.edge_routing_authority,'hosting_platform');
+ reset();bindingState.providerStatus='moved';bindingState.sslStatus='deleted';routingFailure=true;await assert.rejects(run);assert.deepEqual(transitions,[]);assert.equal(reconciled.metadata.edge_routing_authority,null);
+ reset();bindingState.providerStatus='moved';bindingState.sslStatus='deleted';reconciled.metadata.edge_routing_authority='hosting_platform';reconciled.status='active';routingFailure=true;await assert.rejects(run);assert.deepEqual(transitions,['degraded']);
+ reset();bindingState.providerStatus='pending';bindingState.sslStatus='pending_validation';reconciled.metadata.edge_routing_authority='hosting_platform';reconciled.metadata.routing_verified_generation=1;await run();assert.deepEqual(transitions,[]);
 }
 const outputs=await Promise.all([buildDomainEdge(),buildDomainEdge()]);
 assert.equal(outputs[0].outputFiles[0].text,outputs[1].outputFiles[0].text);

@@ -11707,6 +11707,9 @@ async function observeDomainRouting(domain, siblings, env, probe = pinnedHttpsPr
 }
 
 // src/lib/domains/domain-reconciliation.server.ts
+function isProviderObjectSuperseded(binding) {
+  return binding.providerStatus === "moved" || binding.providerStatus === "deleted" || binding.sslStatus === "deleted";
+}
 async function buildCurrentGenerationEvidence(domain) {
   let normalizedHostnameValid = false;
   try {
@@ -11725,13 +11728,14 @@ async function buildCurrentGenerationEvidence(domain) {
     (row) => row.hostnameKind === "canonical" && row.generation === domain.generation && row.enabled && (row.status === "active" || domain.replacementOf !== null && row.incumbentDomainId !== null && row.status === "pending_ssl")
   ).length === 1;
   const metadata = domain.metadata;
+  const hostingEdgeVerified = !!binding && binding.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && isProviderObjectSuperseded(binding) && metadata.edge_routing_authority === "hosting_platform" && metadata.routing_verified_generation === domain.generation;
   return {
     normalizedHostnameValid,
     globalHostnameReservationValid,
     ownershipVerified: challenge?.status === "verified" && challenge.generation === domain.generation,
     requiredDnsObserved: metadata.required_dns_generation === domain.generation && metadata.required_dns_observed === true,
-    providerBindingConfirmed: binding?.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && binding.providerStatus === "active",
-    sslStatusActive: binding?.bindingState === "bound" && binding.sslStatus === "active",
+    providerBindingConfirmed: binding?.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && (binding.providerStatus === "active" || hostingEdgeVerified),
+    sslStatusActive: binding?.bindingState === "bound" && (binding.sslStatus === "active" || hostingEdgeVerified),
     canonicalOrAliasBindingValid,
     enabled: domain.enabled,
     reconciliationCurrentGenerationSuccess: metadata.last_reconciliation_generation === domain.generation && metadata.last_reconciliation_success === true && metadata.routing_verified_generation === domain.generation
@@ -11779,13 +11783,22 @@ async function reconcileDomain(input) {
   let routingVerified = false;
   if (binding?.bindingState === "bound" && binding.customHostnameId) {
     const observedBinding = await getDomainProviderIdentityBinding(current);
-    if (observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active") {
+    const providerServing = observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active";
+    const hostingEdge = !providerServing && !!observedBinding && isProviderObjectSuperseded(observedBinding);
+    if (providerServing || hostingEdge) {
       try {
-        await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
+        if (providerServing) await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
         await observeDomainRouting(current, await listTenantDomains(current.tenantId), input.runtimeEnv ?? {});
         routingVerified = true;
+        current = await patchDomainMetadata({
+          domain: current,
+          patch: {
+            routing_verified_generation: current.generation,
+            edge_routing_authority: hostingEdge ? "hosting_platform" : "provider_binding"
+          }
+        });
       } catch (error) {
-        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, last_reconciliation_success: false } });
+        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, edge_routing_authority: null, last_reconciliation_success: false } });
         if (current.status === "active") await transitionTenantDomain({ authority: input.authority, domain: current, to: "degraded" });
         throw error;
       }
