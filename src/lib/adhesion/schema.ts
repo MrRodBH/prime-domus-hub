@@ -60,5 +60,5 @@ export const adhesionSchema = z
 export type AdhesionInput = z.infer<typeof adhesionSchema>;
 export type AdhesionField = keyof AdhesionInput;
 export type AdhesionResult =
-  | { ok: true; protocol: string; acceptedAt: string }
+  | { ok: true; protocol: string; acceptedAt: string; checkoutUrl: string | null }
   | { ok: false; error: string };

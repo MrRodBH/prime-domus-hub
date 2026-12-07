@@ -1,6 +1,7 @@
 // Server-only: records an accepted adhesion term. Never import from components.
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { startAdhesionCheckout } from "@/lib/billing/adhesion-checkout.server";
 import { toPublicPlans } from "@/lib/public-plans";
 import { rateLimit } from "@/lib/rate-limit.server";
 import { CONTRACT_VERSION, contractToText, renderContract } from "./contract";
@@ -97,5 +98,11 @@ export async function recordAdhesion(input: AdhesionInput): Promise<AdhesionResu
     console.error("recordAdhesion insert failed", error?.message);
     return { ok: false, error: "Não foi possível registrar a adesão agora. Tente novamente." };
   }
-  return { ok: true, protocol: saved.protocol, acceptedAt: saved.accepted_at };
+  const checkout = await startAdhesionCheckout(saved.protocol, true);
+  return {
+    ok: true,
+    protocol: saved.protocol,
+    acceptedAt: saved.accepted_at,
+    checkoutUrl: checkout.ok ? checkout.url : null,
+  };
 }

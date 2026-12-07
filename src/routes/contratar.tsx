@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2 } from "lucide-react";
 import { PlatformBrand } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -213,14 +212,15 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ protocol: string; acceptedAt: string } | null>(null);
+  const navigate = useNavigate();
   const submit = useServerFn(submitAdhesion);
   const mutation = useMutation({
     mutationFn: (input: AdhesionInput) => submit({ data: input }),
     onSuccess: (result) => {
       if (result.ok) {
-        setDone({ protocol: result.protocol, acceptedAt: result.acceptedAt });
-        window.scrollTo({ top: 0 });
+        // The payment page is hosted by the provider; without it, the visitor retries from /pagamento.
+        if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
+        else void navigate({ to: "/pagamento", search: { protocolo: result.protocol, retorno: "" } });
       } else {
         setServerError(result.error);
       }
@@ -266,25 +266,6 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
     mutation.mutate(parsed.data);
   };
 
-  if (done) {
-    return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 text-center">
-        <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-primary" />
-        <h1 className="mt-4 text-3xl font-bold">Adesão registrada</h1>
-        <p className="mt-3 text-muted-foreground">
-          Seu aceite do contrato do plano {plan.name} foi registrado em{" "}
-          {new Date(done.acceptedAt).toLocaleString("pt-BR")}.
-        </p>
-        <p className="mt-6 text-sm text-muted-foreground">Protocolo</p>
-        <p className="text-2xl font-bold tracking-wide">{done.protocol}</p>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Guarde este protocolo. O pagamento é a próxima etapa da contratação e ainda está sendo
-          disponibilizado; o acesso à plataforma é liberado depois dele.
-        </p>
-      </div>
-    );
-  }
-
   const input = (
     field: keyof FormValues,
     props: React.ComponentProps<typeof Input> = {},
@@ -327,8 +308,8 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
         Dados do contratante e termo de adesão
       </h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Preencha os dados, leia o contrato e registre o aceite. O contrato é montado com as
-        informações que você digitar.
+        Preencha os dados, leia o contrato e registre o aceite para seguir ao pagamento. O contrato
+        é montado com as informações que você digitar.
       </p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -493,8 +474,8 @@ function AdhesionForm({ plan }: { plan: PublicPlan }) {
               {serverError}
             </p>
           ) : null}
-          <Button type="submit" size="lg" disabled={mutation.isPending}>
-            {mutation.isPending ? "Registrando…" : "Aceitar contrato e registrar adesão"}
+          <Button type="submit" size="lg" disabled={mutation.isPending || mutation.data?.ok === true}>
+            {mutation.isPending || mutation.data?.ok ? "Abrindo o pagamento…" : "Aceitar contrato e ir para o pagamento"}
           </Button>
         </form>
         <PlanSummary plan={plan} />

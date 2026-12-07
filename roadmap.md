@@ -21,7 +21,8 @@
 - [ ] Convites de acesso aos 4 corretores (aguarda autorização do owner)
 - [x] Contratação etapa 1: formulário de adesão (PF/PJ, CRECI + UF) e minuta do contrato com aceite registrado em /contratar
 - [x] Contratação etapa 1: % de disponibilidade do contrato definido em 99% (a hospedagem não publica garantia formal)
-- [ ] Contratação etapa 2: pagamento recorrente (Stripe) após o aceite
+- [ ] Contratação etapa 2: pagamento recorrente (Stripe) após o aceite — código pronto (aceite → sessão de pagamento → /pagamento); aguarda o owner liberar na chave restrita da Stripe a escrita de Produtos, Preços e Sessões de Checkout para testar o pagamento de ponta a ponta
+- [ ] Stripe: a chave atual é de teste; trocar pela chave de produção antes de vender
 - [ ] Contratação etapa 3: confirmação do pagamento, PDF do contrato por e-mail, boas-vindas e criação da empresa
 - [ ] Contratação etapa 4: botão de WhatsApp e FAQ com IA em /planos
 - [ ] Contrato: informar razão social completa e CNPJ da contratada; revisão jurídica da minuta

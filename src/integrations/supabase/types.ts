@@ -1480,6 +1480,7 @@ export type Database = {
           accepted_ip: string | null
           accepted_user_agent: string | null
           address: NonNullable<Json>
+          checkout_created_at: string | null
           contract_sha256: string
           contract_text: string
           contract_version: string
@@ -1490,10 +1491,14 @@ export type Database = {
           email: string
           id: string
           legal_name: string
+          paid_at: string | null
           person_type: string
           plan_id: string
+          plan_price_id: string | null
           plan_snapshot: NonNullable<Json>
           protocol: string
+          provider_checkout_ref: string | null
+          provider_code: string | null
           responsible_cpf: string | null
           responsible_name: string | null
           status: string
@@ -1507,6 +1512,7 @@ export type Database = {
           accepted_ip?: string | null
           accepted_user_agent?: string | null
           address: NonNullable<Json>
+          checkout_created_at?: string | null
           contract_sha256: string
           contract_text: string
           contract_version: string
@@ -1517,10 +1523,14 @@ export type Database = {
           email: string
           id?: string
           legal_name: string
+          paid_at?: string | null
           person_type: string
           plan_id: string
+          plan_price_id?: string | null
           plan_snapshot: NonNullable<Json>
           protocol: string
+          provider_checkout_ref?: string | null
+          provider_code?: string | null
           responsible_cpf?: string | null
           responsible_name?: string | null
           status?: string
@@ -1533,6 +1543,7 @@ export type Database = {
           accepted_ip?: string | null
           accepted_user_agent?: string | null
           address?: NonNullable<Json>
+          checkout_created_at?: string | null
           contract_sha256?: string
           contract_text?: string
           contract_version?: string
@@ -1543,10 +1554,14 @@ export type Database = {
           email?: string
           id?: string
           legal_name?: string
+          paid_at?: string | null
           person_type?: string
           plan_id?: string
+          plan_price_id?: string | null
           plan_snapshot?: NonNullable<Json>
           protocol?: string
+          provider_checkout_ref?: string | null
+          provider_code?: string | null
           responsible_cpf?: string | null
           responsible_name?: string | null
           status?: string
@@ -1561,6 +1576,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "commercial_plans"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_adhesion_requests_plan_price_id_fkey"
+            columns: ["plan_price_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_plan_prices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commercial_adhesion_requests_provider_code_fkey"
+            columns: ["provider_code"]
+            isOneToOne: false
+            referencedRelation: "billing_provider_definitions"
+            referencedColumns: ["code"]
           },
         ]
       }

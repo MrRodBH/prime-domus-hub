@@ -19,6 +19,7 @@ import { Route as DemonstracaoRouteImport } from './routes/demonstracao'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PlataformaRouteImport } from './routes/plataforma'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -186,6 +187,11 @@ const ImoveisRoute = ImoveisRouteImport.update({
 const LancamentosRoute = LancamentosRouteImport.update({
   id: '/lancamentos',
   path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagamentoRoute = PagamentoRouteImport.update({
+  id: '/pagamento',
+  path: '/pagamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanosRoute = PlanosRouteImport.update({
@@ -885,6 +891,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -1015,6 +1022,7 @@ export interface FileRoutesByTo {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -1142,6 +1150,7 @@ export interface FileRoutesById {
   '/design-system': typeof DesignSystemRoute
   '/imoveis': typeof ImoveisRoute
   '/lancamentos': typeof LancamentosRouteWithChildren
+  '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -1274,6 +1283,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/pagamento'
     | '/planos'
     | '/plataforma'
     | '/privacidade'
@@ -1404,6 +1414,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/pagamento'
     | '/planos'
     | '/plataforma'
     | '/privacidade'
@@ -1530,6 +1541,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/imoveis'
     | '/lancamentos'
+    | '/pagamento'
     | '/planos'
     | '/plataforma'
     | '/privacidade'
@@ -1662,6 +1674,7 @@ export interface RootRouteChildren {
   DesignSystemRoute: typeof DesignSystemRoute
   ImoveisRoute: typeof ImoveisRoute
   LancamentosRoute: typeof LancamentosRouteWithChildren
+  PagamentoRoute: typeof PagamentoRoute
   PlanosRoute: typeof PlanosRoute
   PlataformaRoute: typeof PlataformaRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -1761,6 +1774,13 @@ declare module '@tanstack/react-router' {
       path: '/lancamentos'
       fullPath: '/lancamentos'
       preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagamento': {
+      id: '/pagamento'
+      path: '/pagamento'
+      fullPath: '/pagamento'
+      preLoaderRoute: typeof PagamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/planos': {
@@ -2916,6 +2936,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignSystemRoute: DesignSystemRoute,
   ImoveisRoute: ImoveisRoute,
   LancamentosRoute: LancamentosRouteWithChildren,
+  PagamentoRoute: PagamentoRoute,
   PlanosRoute: PlanosRoute,
   PlataformaRoute: PlataformaRoute,
   PrivacidadeRoute: PrivacidadeRoute,
