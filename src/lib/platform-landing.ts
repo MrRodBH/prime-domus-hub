@@ -6,7 +6,16 @@ export const PLATFORM_PUBLIC_ORIGIN = "https://realone.com.br";
 
 export type PlatformFeature = { name: string; summary: string };
 
+export const PLATFORM_DEVICE_ACCESS = {
+  web: true,
+  responsive: true,
+  devices: ["smartphone", "tablet", "computador"],
+  requiresAppInstallation: false,
+  officialAnswer: "Sim! O Real One é 100% web e responsivo, adaptando-se perfeitamente a smartphones, tablets e computadores diretamente pelo navegador, sem precisar instalar nada das lojas de aplicativos.",
+} as const;
+
 export const PLATFORM_FEATURES: readonly PlatformFeature[] = [
+  { name: "Acesso em qualquer dispositivo", summary: PLATFORM_DEVICE_ACCESS.officialAnswer },
   { name: "Website", summary: "Site da imobiliária com catálogo de imóveis, pronto para divulgar." },
   { name: "Domínio próprio", summary: "O site no endereço da sua marca, com certificado de segurança." },
   { name: "CMS", summary: "Textos, páginas e blog editados pela sua equipe, sem depender de terceiros." },
