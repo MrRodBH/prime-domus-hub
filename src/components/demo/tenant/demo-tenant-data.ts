@@ -129,6 +129,7 @@ export function buildDemoEquipe(agora: Date): ClienteEquipe[] {
       atendimentos: semContato ? [] : [atras(ultimo), atras(ultimo + 6)],
       visitas: visitou ? [atras(ultimo + 1), ...(i % 3 === 0 ? [atras(ultimo + 15)] : [])] : [],
       imovel: { titulo: imovel.titulo, slug: imovel.id }, valor: imovel.preco, proximaAcao: lead.proximaAcao ? atras(-(1 + (i % 5))) : null,
+      temperatura: semContato ? null : (["quente", "morno", "frio", "quente", "morno"] as const)[i % 5] ?? null,
     };
   });
 }

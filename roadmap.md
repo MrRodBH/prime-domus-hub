@@ -68,3 +68,11 @@
 - [ ] Contrato: informar razão social completa e CNPJ da contratada; revisão jurídica da minuta
 - [x] Demonstração fiel ao painel da empresa (menu de 11 módulos, dashboard e telas com dados fictícios) e tira-dúvidas com IA + WhatsApp — conferida no preview módulo a módulo
 - [ ] Demonstração: os 10 módulos além do Dashboard são réplicas somente leitura; revisar com o owner se alguma tela precisa de mais detalhe (ex.: ficha do lead)
+
+## Fase 4 — ajustes pedidos pelo owner em 2026-12-08 (painel da empresa)
+- [x] Menu na nova ordem (10 módulos) com Campanhas/Landing pages em Marketing, Usuários/Permissões em Gestão Equipe e Domínio/Construtor em Configurações
+- [x] Configurações › Primeiros passos, faixa de boas-vindas e sininho de avisos
+- [x] Gestão Equipe analítica a partir do CRM (sem planilha), FAQ com busca e Suporte por e-mail
+- [x] Temperatura do cliente marcada à mão pelo corretor na ficha do lead (resposta do owner; substitui a regra automática) — marcação na ficha não conferida no navegador (empresa sem leads)
+- [x] Painel real e prévia do construtor conferidos com um usuário de teste temporário (já removido)
+- [ ] Owner: criar a caixa suporte@realone.com.br antes de usar o Suporte

@@ -10,7 +10,7 @@ test("a busca associa o que foi digitado aos tópicos, sem depender de acento ou
   expect(buscarFaq("dom").some((t) => t.id === "dominio")).toBe(true);
   expect(buscarFaq("aplicativo celular")[0]?.id).toBe("dispositivos");
   expect(buscarFaq("pixel")[0]?.id).toBe("pixels");
-  expect(buscarFaq("quente morno")[0]?.id).toBe("equipe-temperatura");
+  expect(buscarFaq("temperatura quente")[0]?.id).toBe("equipe-temperatura");
 });
 
 test("busca sem relação com o sistema não retorna tópicos", () => {

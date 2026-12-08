@@ -18,12 +18,14 @@ export const obterGestaoEquipe = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
     const ids = base.map((l) => l.id);
-    const [extras, atividades, tarefas] = await Promise.all([
+    const [extras, atividades, tarefas, temperaturas] = await Promise.all([
       db.from("leads").select("id, corretor_id").eq("tenant_id", decision.tenantId).in("id", ids),
       db.from("lead_atividades").select("lead_id, tipo, metadata, created_at").eq("tenant_id", decision.tenantId).in("lead_id", ids),
       db.from("crm_lead_tasks").select("lead_id, due_at").eq("tenant_id", decision.tenantId).in("lead_id", ids).in("status", ["open", "in_progress"]).order("due_at", { ascending: true }),
+      db.from("lead_temperaturas").select("lead_id, temperatura").eq("tenant_id", decision.tenantId).in("lead_id", ids),
     ]);
-    if (extras.error || atividades.error || tarefas.error) throw new Error("Não foi possível carregar os dados da equipe.");
+    const temperatura = new Map<string, ClienteEquipe["temperatura"]>((temperaturas.data ?? []).map((t: any) => [t.lead_id, t.temperatura]));
+    if (extras.error || atividades.error || tarefas.error || temperaturas.error) throw new Error("Não foi possível carregar os dados da equipe.");
     const corretorDoLead = new Map<string, string>((extras.data ?? []).filter((e: any) => e.corretor_id).map((e: any) => [e.id, e.corretor_id]));
     const corretorIds = [...new Set(corretorDoLead.values())];
     const { data: corretores } = corretorIds.length
@@ -46,7 +48,7 @@ export const obterGestaoEquipe = createServerFn({ method: "GET" })
         etapa: statusParaEtapa(l.status), criadoEm: l.created_at,
         atendimentos: atendimentos.get(l.id) ?? [], visitas: visitas.get(l.id) ?? [],
         imovel: l.imovel?.titulo && l.imovel.slug ? { titulo: l.imovel.titulo, slug: l.imovel.slug } : null,
-        valor: l.valor_estimado ?? l.imovel?.preco ?? 0, proximaAcao: proxima.get(l.id) ?? null,
+        valor: l.valor_estimado ?? l.imovel?.preco ?? 0, proximaAcao: proxima.get(l.id) ?? null, temperatura: temperatura.get(l.id) ?? null,
       };
     });
   });

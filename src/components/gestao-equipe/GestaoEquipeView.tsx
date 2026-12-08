@@ -6,14 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DIAS_MORNO, DIAS_QUENTE, resumirEquipe, type ClienteEquipe, type Temperatura } from "@/lib/gestao-equipe";
+import { resumirEquipe, type ClienteEquipe, type Temperatura } from "@/lib/gestao-equipe";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const dataCurta = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
 const COR: Record<Temperatura, string> = { quente: "#c0392b", morno: "#e0b100", frio: "#2b6cb0" };
 const ROTULO: Record<Temperatura, string> = { quente: "Quente", morno: "Morno", frio: "Frio" };
 const PERIODOS = [{ valor: "7", rotulo: "Últimos 7 dias" }, { valor: "30", rotulo: "Últimos 30 dias" }, { valor: "90", rotulo: "Últimos 90 dias" }, { valor: "tudo", rotulo: "Todo o período" }] as const;
-const SITUACOES = [{ valor: "todas", rotulo: "Todas as situações" }, { valor: "quente", rotulo: "Quentes" }, { valor: "morno", rotulo: "Mornos" }, { valor: "frio", rotulo: "Frios" }, { valor: "sem", rotulo: "Sem atendimento" }] as const;
+const SITUACOES = [{ valor: "todas", rotulo: "Todas as situações" }, { valor: "quente", rotulo: "Quentes" }, { valor: "morno", rotulo: "Mornos" }, { valor: "frio", rotulo: "Frios" }, { valor: "nao", rotulo: "Sem temperatura" }, { valor: "sem", rotulo: "Sem atendimento" }] as const;
 const TODOS = "__todos__";
 
 function Indicador({ titulo, valor, detalhe, cor }: { titulo: string; valor: string | number; detalhe?: string; cor?: string }) {
@@ -51,7 +51,7 @@ export function GestaoEquipeView({ clientes, verEquipe, siteUrl, agora }: {
   }), [clientes, corretor, periodo, agora]);
   const termo = busca.trim().toLowerCase();
   const linhas = resumo.linhas.filter((l) =>
-    (situacao === "todas" || (situacao === "sem" ? l.semAtendimento : l.temperatura === situacao)) &&
+    (situacao === "todas" || (situacao === "sem" ? l.semAtendimento : situacao === "nao" ? l.ativo && l.temperatura === null : l.temperatura === situacao)) &&
     (termo === "" || l.cliente.nome.toLowerCase().includes(termo) || l.cliente.telefone.includes(termo) || l.corretor.toLowerCase().includes(termo)));
   const t = resumo.totais;
   const parado = (temp: Temperatura) => (t.mediaParado[temp] === null ? "sem atendimento registrado" : `${t.mediaParado[temp]} dia(s) em média sem contato`);
@@ -100,7 +100,7 @@ export function GestaoEquipeView({ clientes, verEquipe, siteUrl, agora }: {
         <Indicador titulo="Negócios fechados" valor={t.fechados} detalhe={`${t.encerrados} perdido(s) ou descartado(s)`} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Temperatura calculada pelo CRM: <strong>quente</strong> = em proposta ou com atendimento/visita nos últimos {DIAS_QUENTE} dias; <strong>morno</strong> = atendido nos últimos {DIAS_MORNO} dias; <strong>frio</strong> = sem contato há mais tempo.
+        A temperatura é a que o corretor marca na ficha de cada cliente, no CRM. {t.semTemperatura > 0 ? `${t.semTemperatura} cliente(s) ativo(s) ainda sem temperatura marcada.` : "Todos os clientes ativos têm temperatura marcada."}
       </p>
 
       <Card>
@@ -118,7 +118,7 @@ export function GestaoEquipeView({ clientes, verEquipe, siteUrl, agora }: {
                   <td className="px-4 py-3 whitespace-nowrap">{l.corretor}</td>
                   <td className="px-4 py-3">{l.cliente.etapa}</td>
                   <td className="px-4 py-3">
-                    {l.temperatura ? <Badge variant="outline" className="gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: COR[l.temperatura] }} />{ROTULO[l.temperatura]}</Badge> : <span className="text-muted-foreground">Encerrado</span>}
+                    {l.temperatura ? <Badge variant="outline" className="gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: COR[l.temperatura] }} />{ROTULO[l.temperatura]}</Badge> : <span className="text-muted-foreground">{l.ativo ? "Não marcada" : "Encerrado"}</span>}
                   </td>
                   <td className="px-4 py-3">{l.visitasPeriodo}</td>
                   <td className="px-4 py-3">{l.semAtendimento ? <span className="font-medium text-destructive">Sem atendimento</span> : dataCurta(l.ultimoAtendimento)}</td>

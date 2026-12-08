@@ -50,8 +50,8 @@ export const FAQ_PAINEL: readonly TopicoFaq[] = [
   // Gestão Equipe
   { id: "equipe-indicadores", categoria: "Gestão Equipe", pergunta: "De onde vêm os números da Gestão Equipe?", palavras: "desempenho indicadores corretor planilha follow relatorio graficos",
     resposta: "Dos dados do próprio CRM, sem planilha: clientes, atendimentos e visitas registrados. A tela mostra clientes atendidos, visitas no período, clientes quentes, mornos e frios, clientes sem atendimento, data do último atendimento e da última visita, o imóvel de interesse e o VGV dos clientes quentes, em tabela e em gráficos por corretor e da equipe." },
-  { id: "equipe-temperatura", categoria: "Gestão Equipe", pergunta: "Como o sistema define cliente quente, morno e frio?", palavras: "temperatura quente morno frio regra classificacao",
-    resposta: "Automaticamente: quente é o cliente em proposta ou com atendimento/visita nos últimos 7 dias; morno é o atendido nos últimos 15 dias; frio é o que está há mais tempo sem contato. Negócios fechados, perdidos ou descartados não entram na temperatura." },
+  { id: "equipe-temperatura", categoria: "Gestão Equipe", pergunta: "Como defino se um cliente é quente, morno ou frio?", palavras: "temperatura quente morno frio marcar classificacao ficha",
+    resposta: "O corretor marca a temperatura na ficha do cliente, no CRM: abra o lead e clique em Quente, Morno ou Frio (clique de novo na opção marcada para removê-la). A marcação fica registrada no histórico e alimenta a Gestão Equipe. Clientes ativos sem marcação aparecem como “Não marcada”; negócios fechados, perdidos ou descartados não entram na temperatura." },
   { id: "equipe-visao", categoria: "Gestão Equipe", pergunta: "O corretor vê os números dos colegas?", palavras: "visao corretor administrador gerente carteira permissao",
     resposta: "Não. Administradores e gerentes veem todos os corretores e a comparação da equipe. O corretor vê apenas os dados da própria carteira." },
   { id: "usuarios", categoria: "Gestão Equipe", pergunta: "Como cadastro um usuário da equipe?", palavras: "usuario novo convite corretor gerente equipe acesso permissao",

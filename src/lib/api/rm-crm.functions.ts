@@ -8,7 +8,7 @@ import { authorizeTenantCrmOperation, trustedTenantCrmContext, safeTenantCrmErro
 import { listTenantLeadsForContext, transitionTenantLeadForContext } from "@/lib/api/tenant-crm.functions";
 import {
   ETAPAS_CRM, ETAPAS_SEM_PROXIMA_ACAO, ETAPA_PARA_STATUS, ROTULOS_ATIVIDADE, TIPOS_ATENDIMENTO, TIPOS_OBRIGATORIOS_DESCARTE,
-  statusParaEtapa, type AtividadeCrm, type EtapaCrm, type LeadCrm, type OrigemLead, type ProximaAcao, type TipoAtividade,
+  statusParaEtapa, ROTULOS_TEMPERATURA, TEMPERATURAS_LEAD, type AtividadeCrm, type TemperaturaLead, type EtapaCrm, type LeadCrm, type OrigemLead, type ProximaAcao, type TipoAtividade,
 } from "@/lib/rm-crm/types";
 
 type Ctx = { userId: string; tenant: Parameters<typeof trustedTenantCrmContext>[0]["tenant"] };
@@ -63,13 +63,15 @@ export const listarLeadsCrm = createServerFn({ method: "GET" })
     if (base.length === 0) return [];
     const a = await autorizar(context, "lead.list");
     const ids = base.map((l) => l.id);
-    const [{ data: extras }, { data: tarefas }, { data: atividades }, { data: descartes }, { data: perdas }] = await Promise.all([
+    const [{ data: extras }, { data: tarefas }, { data: atividades }, { data: descartes }, { data: perdas }, { data: temperaturas }] = await Promise.all([
       a.db.from("leads").select("id, corretor_id, consent_lgpd, discard_reason_id, lost_reason_id").eq("tenant_id", a.tenantId).in("id", ids),
       a.db.from("crm_lead_tasks").select("id, lead_id, task_type, title, description, due_at, completed_at").eq("tenant_id", a.tenantId).in("lead_id", ids).in("status", ["open", "in_progress"]).order("due_at", { ascending: true }),
       a.db.from("lead_atividades").select("lead_id, tipo, metadata, user_id").eq("tenant_id", a.tenantId).in("lead_id", ids),
       a.db.from("lead_discard_reasons").select("id, nome").eq("tenant_id", a.tenantId),
       a.db.from("deal_lost_reasons").select("id, nome").eq("tenant_id", a.tenantId),
+      a.db.from("lead_temperaturas").select("lead_id, temperatura").eq("tenant_id", a.tenantId).in("lead_id", ids),
     ]);
+    const temperatura = new Map<string, TemperaturaLead>((temperaturas ?? []).map((t: any) => [t.lead_id, t.temperatura]));
     const extra = new Map<string, any>((extras ?? []).map((e: any) => [e.id, e]));
     const corretorIds = [...new Set((extras ?? []).map((e: any) => e.corretor_id).filter(Boolean))];
     const { data: corretores } = corretorIds.length
@@ -100,6 +102,7 @@ export const listarLeadsCrm = createServerFn({ method: "GET" })
         corretor_nome: e.corretor_id ? nomeCorretor.get(e.corretor_id) ?? null : null,
         sem_atendimento: (porLead.get(l.id)?.size ?? 0) === 0, novo_para_mim: !meus.has(l.id),
         atendimentos: [...(porLead.get(l.id) ?? [])], proxima_acao: proximas.get(l.id) ?? null,
+        temperatura: temperatura.get(l.id) ?? null,
       };
     });
   });
@@ -254,6 +257,22 @@ export const criarLeadManual = createServerFn({ method: "POST" })
     await registrarAtividade(a, id, "cadastro", "Lead cadastrado manualmente pelo painel.");
     if (data.corretor_atribuido_id) await registrarAtividade(a, id, "atribuicao", "Lead atribuído a um corretor no cadastro.");
     return { id };
+  });
+
+/** O corretor marca (ou limpa) a temperatura do cliente na ficha; fica registrado no histórico. */
+export const definirTemperaturaLead = createServerFn({ method: "POST" })
+  .middleware([requireTenant])
+  .inputValidator((e: { lead_id: string; temperatura: TemperaturaLead | null }) =>
+    z.object({ lead_id: z.string().uuid(), temperatura: z.enum(TEMPERATURAS_LEAD).nullable() }).parse(e))
+  .handler(async ({ data, context }) => {
+    const a = await autorizar(context, "lead.note");
+    await leadDoTenant(a, data.lead_id);
+    const { error } = data.temperatura === null
+      ? await a.db.from("lead_temperaturas").delete().eq("tenant_id", a.tenantId).eq("lead_id", data.lead_id)
+      : await a.db.from("lead_temperaturas").upsert({ lead_id: data.lead_id, tenant_id: a.tenantId, temperatura: data.temperatura, updated_by: a.userId, updated_at: new Date().toISOString() }, { onConflict: "lead_id" });
+    if (error) throw new Error("Não foi possível salvar a temperatura.");
+    await registrarAtividade(a, data.lead_id, "anotacao", data.temperatura === null ? "Temperatura do cliente removida." : `Temperatura do cliente marcada como ${ROTULOS_TEMPERATURA[data.temperatura].toLowerCase()}.`);
+    return { ok: true as const };
   });
 
 export const reatribuirLead = createServerFn({ method: "POST" })

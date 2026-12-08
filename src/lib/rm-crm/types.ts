@@ -3,6 +3,10 @@ export type EtapaCrm = "Novo" | "Conversando" | "Visita" | "Proposta" | "Negóci
 export type TipoAtividade = "cadastro" | "anotacao" | "ligacao" | "whatsapp" | "email" | "visita" | "reuniao" | "outros" | "etapa" | "atribuicao";
 export type OrigemLead = "site" | "landing_page" | "agendamento" | "manual" | "google" | "meta" | "instagram" | "indicacao" | "portal" | "outros";
 
+export const TEMPERATURAS_LEAD = ["quente", "morno", "frio"] as const;
+export type TemperaturaLead = (typeof TEMPERATURAS_LEAD)[number];
+export const ROTULOS_TEMPERATURA: Record<TemperaturaLead, string> = { quente: "Quente", morno: "Morno", frio: "Frio" };
+
 export interface ProximaAcao { id: string; lead_id: string; tipo: TipoAtividade; descricao: string; data_hora: string; concluida_em: string | null }
 export interface AtividadeCrm { id: string; tipo: TipoAtividade; descricao: string; data: string; autor_nome: string | null }
 export interface LeadCrm {
@@ -10,6 +14,8 @@ export interface LeadCrm {
   motivo_descarte: string | null; mensagem: string | null; consentimento_lgpd: boolean; criado_em: string; atualizado_em: string;
   imovel: { titulo: string; slug: string } | null; corretor_nome: string | null; sem_atendimento: boolean; novo_para_mim: boolean;
   atendimentos: TipoAtividade[]; proxima_acao: ProximaAcao | null;
+  /** Temperatura marcada pelo corretor na ficha; null enquanto ninguém marcou. */
+  temperatura: TemperaturaLead | null;
 }
 
 export const TIPOS_PROXIMA_ACAO: TipoAtividade[] = ["ligacao", "whatsapp", "email", "visita", "reuniao", "outros"];

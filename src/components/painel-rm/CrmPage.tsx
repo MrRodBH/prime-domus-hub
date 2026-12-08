@@ -41,6 +41,7 @@ import {
   concluirProximaAcao,
   criarAtividadeCrm,
   criarLeadManual,
+  definirTemperaturaLead,
   listarCorretoresAtribuiveis,
   listarLeadsCrm,
   listarMotivosDescarte,
@@ -54,6 +55,8 @@ import {
   ROTULOS_ATIVIDADE,
   ORIGENS_MANUAIS,
   ROTULOS_ORIGEM,
+  ROTULOS_TEMPERATURA,
+  TEMPERATURAS_LEAD,
   TIPOS_OBRIGATORIOS_DESCARTE,
   TIPOS_PROXIMA_ACAO,
   type EtapaCrm,
@@ -655,6 +658,12 @@ function PainelLead({
     onError: (erro: Error) => toast.error(erro.message),
   });
 
+  const marcarTemperatura = useMutation({
+    mutationFn: definirTemperaturaLead,
+    onSuccess: () => { toast.success("Temperatura atualizada."); invalidar(); },
+    onError: (erro: Error) => toast.error(erro.message),
+  });
+
   const reatribuir = useMutation({
     mutationFn: reatribuirLead,
     onSuccess: () => {
@@ -745,6 +754,17 @@ function PainelLead({
           <div className="flex gap-2">
             <dt className="w-28 shrink-0 text-muted-foreground">Corretor</dt>
             <dd>{lead.corretor_nome ?? "Não atribuído"}</dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt className="w-28 shrink-0 text-muted-foreground">Temperatura</dt>
+            <dd className="flex flex-wrap gap-1.5" role="group" aria-label="Temperatura do cliente">
+              {TEMPERATURAS_LEAD.map((t) => (
+                <Button key={t} type="button" size="sm" variant={lead.temperatura === t ? "default" : "outline"} aria-pressed={lead.temperatura === t} disabled={marcarTemperatura.isPending}
+                  onClick={() => marcarTemperatura.mutate({ data: { lead_id: lead.id, temperatura: lead.temperatura === t ? null : t } })}>
+                  {ROTULOS_TEMPERATURA[t]}
+                </Button>
+              ))}
+            </dd>
           </div>
           {lead.imovel ? (
             <div className="flex gap-2">
