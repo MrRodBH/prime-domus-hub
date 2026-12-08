@@ -20,10 +20,10 @@ interface Props {
 const DefinirSenhaEmail = ({ nome = "", link = "#" }: Props) => (
   <Html lang="pt-BR" dir="ltr">
     <Head />
-    <Preview>Defina sua senha de acesso — RM Prime Imóveis</Preview>
+    <Preview>Defina sua senha de acesso — Real One</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Bem-vindo(a) à RM Prime Imóveis</Heading>
+        <Heading style={h1}>Bem-vindo(a) ao Real One</Heading>
         <Text style={p}>
           {nome ? `Olá, ${nome}.` : "Olá."} Sua conta de acesso ao painel foi
           criada. Para definir sua senha definitiva e acessar o sistema, clique
@@ -52,7 +52,7 @@ const DefinirSenhaEmail = ({ nome = "", link = "#" }: Props) => (
 
 export const template = {
   component: DefinirSenhaEmail,
-  subject: "Defina sua senha — RM Prime Imóveis",
+  subject: "Defina sua senha — Real One",
   displayName: "Definir senha (novo usuário)",
   previewData: {
     nome: "Rodolfo",

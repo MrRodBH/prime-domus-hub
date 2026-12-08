@@ -40,7 +40,7 @@ const NovoLeadEmail = ({
       <Container style={container}>
         <Heading style={h1}>Novo lead recebido 🏠</Heading>
         <Text style={p}>
-          Você recebeu um novo contato pelo site da RM Prime Imóveis.
+          Você recebeu um novo contato pelo site da sua imobiliária.
         </Text>
 
         <Section style={card}>

@@ -20,13 +20,13 @@ interface Props {
 const SenhaAlteradaEmail = ({ nome = "", alterado_por = "um administrador", quando = "" }: Props) => (
   <Html lang="pt-BR" dir="ltr">
     <Head />
-    <Preview>Sua senha de acesso foi alterada — RM Prime Imóveis</Preview>
+    <Preview>Sua senha de acesso foi alterada — Real One</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Senha alterada</Heading>
         <Text style={p}>
           {nome ? `Olá, ${nome}.` : "Olá."} Informamos que a senha da sua conta de
-          acesso ao painel da RM Prime Imóveis foi alterada {quando ? `em ${quando} ` : ""}
+          acesso ao painel do Real One foi alterada {quando ? `em ${quando} ` : ""}
           por {alterado_por}.
         </Text>
         <Text style={p}>
@@ -47,7 +47,7 @@ const SenhaAlteradaEmail = ({ nome = "", alterado_por = "um administrador", quan
 
 export const template = {
   component: SenhaAlteradaEmail,
-  subject: "Sua senha foi alterada — RM Prime Imóveis",
+  subject: "Sua senha foi alterada — Real One",
   displayName: "Senha alterada (notificação)",
   previewData: {
     nome: "Carlos",
