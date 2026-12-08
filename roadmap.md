@@ -1,4 +1,24 @@
-# Roadmap — importação do modelo RM Prime
+# Roadmap — nova metodologia de sites e estado zero
+
+## Fase 1 — Reset total (estado zero)
+- [x] Owner removeu na Cloudflare os registros A (raiz e www) e a Page Rule de rmprimeimoveis.com.br
+- [x] Inventário do que existe: 77 empresas (RM Prime + 76 de teste interno), 4 domínios, 59 arquivos, 5 contas de acesso, ~47 mil registros de log
+- [ ] Decisão do owner: cópia de segurança antes de apagar (pergunta aberta)
+- [ ] Decisão do owner: quais contas de acesso permanecem (pergunta aberta)
+- [ ] Apagar todas as empresas e seus dados (imóveis, leads, corretores, blog, site, campanhas, CRM, configurações)
+- [ ] Apagar logs: conexão de domínio, auditoria, eventos do sistema, envios de e-mail
+- [ ] Apagar arquivos enviados (fotos de imóveis e imagens do site)
+- [ ] Remover os registros de rmprimeimoveis.com.br na Cloudflare do Real One (hostnames personalizados)
+- [ ] Owner: remover rmprimeimoveis.com.br e www em Project Settings → Domains
+- [ ] Remover do código o atalho e os textos fixos da RM Prime; conferir Super Admin vazio no preview
+- [ ] Manter: planos comerciais, integração Stripe, perfis de acesso padrão, conta Super Admin
+
+## Fase 2 — 6 templates e paletas
+## Fase 3 — Construtor de site simplificado com prévia e publicação
+## Fase 4 — Contratação de teste como cliente novo e conexão do domínio
+## Fase 5 — Montagem do site RM Prime pelo construtor
+
+## Histórico anterior
 - [ ] Roteamento automático por Worker: corrigir validação compartilhada, publicar Real One e homologar antes de qualquer mudança de tráfego; segredo já configurado nos dois ambientes.
 - [ ] Domínio www RM Prime: apontamentos corrigidos; aguarda validação da hospedagem e teste de redirecionamento.
 - [x] Orientar onde criar token Cloudflare restrito para Workers e zona realone.com.br, sem compartilhar a chave no chat.
