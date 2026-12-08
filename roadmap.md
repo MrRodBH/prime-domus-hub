@@ -24,7 +24,7 @@
 ## Fase 3 — Preparação da contratação real
 - [x] 3.1 Cupom de teste: dispensado — o Stripe está em modo de teste, o cartão de teste 4242 4242 4242 4242 não gera cobrança real; campo de cupom exigiria mudar o pagamento do SaaS (vedado pela governança)
 - [x] 3.2 Integridade conferida no site publicado: /planos e /contratar abrem, plano Básico (R$ 97/mês) ligado ao Stripe, aviso do Stripe recusa chamada sem assinatura, 26 testes de contrato e pagamento passam
-- [ ] 3.3 Bloqueio: o endereço de envio de e-mails (contato.rmprimeimoveis.com.br) foi removido; sem um novo endereço o e-mail de boas-vindas com o link de criação de senha não chega — aguarda decisão do owner
+- [ ] 3.3 Envio de e-mails configurado em notify.realone.com.br (remetente "Real One" <noreply@realone.com.br>); aguarda a verificação do DNS para conferir o envio real do e-mail de boas-vindas. Pendente: modelos "definir senha", "senha alterada" e "novo lead" ainda citam RM Prime Imóveis
 - [ ] 3.4 Não conferido: cadastro do endereço de avisos no painel do Stripe (a chave não permite leitura); o plano Avançado ainda não tem preço e não pode ser contratado
 ## Fase 4 — Jornada do novo cliente (executada pelo owner): contratação, primeiro acesso, site, domínio, publicação
 ## Fase 5 — Validação no Super Admin
