@@ -74,9 +74,11 @@ const originRedirect = await routeTenantRequest(new Request('https://alpha-realt
   status: 302, headers: { location: env.TENANT_ROUTER_ORIGIN + '/auth' },
 }));
 assert.equal(originRedirect.headers.get('location'), 'https://alpha-realty.example/auth'); cases++;
-for (const host of ['realone.com.br', 'origin.realone.com.br', 'cliente-teste.realone.com.br', 'preview.lovable.app', 'router.workers.dev', '127.0.0.1']) {
+for (const host of ['realone.com.br', 'origin.realone.com.br', 'sites.realone.com.br', 'www.realone.com.br', 'a.cliente-teste.realone.com.br', 'preview.lovable.app', 'router.workers.dev', '127.0.0.1']) {
   assert.equal((await routeTenantRequest(new Request(`https://${host}/`), env, () => { throw Error('must not fetch'); })).status, 404); cases++;
 }
+// A customer ready address under the platform zone is routed like any tenant hostname.
+assert.deepEqual(await (await routeTenantRequest(new Request('https://cliente-teste.realone.com.br/imoveis'), env, upstream)).json(), { hostname: 'cliente-teste.realone.com.br', path: '/imoveis', query: '' }); cases++;
 assert.equal((await routeTenantRequest(new Request('https://alpha-realty.example'), { ...env, TENANT_ROUTER_SECRET: '' }, upstream)).status, 503); cases++;
 assert.equal((await routeTenantRequest(new Request('http://alpha-realty.example/imoveis?q=1'), env, upstream)).headers.get('location'), 'https://alpha-realty.example/imoveis?q=1'); cases++;
 // Actual module-worker entry receives a context as its third argument, not a fetch function.

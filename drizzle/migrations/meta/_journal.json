@@ -134,6 +134,13 @@
       "when": 1796764428407,
       "tag": "0018_tenant_cadastro",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796772169903,
+      "tag": "0019_tenant_platform_addresses",
+      "breakpoints": true
     }
   ]
 }

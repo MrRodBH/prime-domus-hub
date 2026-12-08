@@ -1,4 +1,5 @@
 import { ROUTER_HEADERS, ROUTER_SECRET_MIN_LENGTH, routerHostname, routerSigningPayload, signRouterRequest } from "../../src/lib/domains/tenant-router-contract";
+import { PLATFORM_ADDRESS_BASE, platformLabelFromHost } from "../../src/lib/domains/platform-address";
 
 export interface TenantRouterEnv {
   TENANT_ROUTER_SECRET: string;
@@ -13,7 +14,8 @@ export async function routeTenantRequest(request: Request, env: TenantRouterEnv,
     return Response.redirect(incoming.toString(), 308);
   }
   const host = routerHostname(incoming.hostname);
-  if (!host || host === "realone.com.br" || host.endsWith(".realone.com.br")) {
+  // Under the platform zone only a customer ready address (one valid, non-reserved label) is routed.
+  if (!host || host === PLATFORM_ADDRESS_BASE || (host.endsWith(`.${PLATFORM_ADDRESS_BASE}`) && !platformLabelFromHost(host))) {
     return new Response("Endereço indisponível", { status: 404 });
   }
   if (request.headers.get("upgrade")) return new Response("Protocolo não suportado", { status: 426 });

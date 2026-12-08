@@ -23,6 +23,93 @@ async function signRouterRequest(secret, payload) {
   return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// src/lib/adhesion/tenant-slug.ts
+var RESERVED_TENANT_SLUGS = /* @__PURE__ */ new Set([
+  "admin",
+  "anuncie",
+  "api",
+  "app",
+  "auth",
+  "blog",
+  "contato",
+  "contratar",
+  "demonstracao",
+  "design-system",
+  "email",
+  "imoveis",
+  "imovel",
+  "invitations",
+  "lancamentos",
+  "lovable",
+  "lp",
+  "p",
+  "pagamento",
+  "planos",
+  "plataforma",
+  "privacidade",
+  "reset-password",
+  "sitemap",
+  "sobre",
+  "super",
+  "unsubscribe",
+  "www",
+  "realone",
+  "suporte"
+]);
+
+// src/lib/domains/platform-address.ts
+var PLATFORM_ADDRESS_BASE = "realone.com.br";
+var RESERVED_INFRA_LABELS = /* @__PURE__ */ new Set([
+  "origin",
+  "sites",
+  "notify",
+  "send",
+  "rsend",
+  "mail",
+  "webmail",
+  "smtp",
+  "imap",
+  "pop",
+  "ftp",
+  "ns1",
+  "ns2",
+  "cdn",
+  "static",
+  "assets",
+  "status",
+  "painel",
+  "portal",
+  "demo",
+  "dev",
+  "hml",
+  "staging",
+  "teste",
+  "test",
+  "autodiscover",
+  "autoconfig",
+  "plataforma",
+  "site",
+  "ajuda",
+  "help",
+  "blog",
+  "loja",
+  "pagamentos",
+  "billing"
+]);
+var LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])$/;
+function isReservedPlatformLabel(label) {
+  return RESERVED_TENANT_SLUGS.has(label) || RESERVED_INFRA_LABELS.has(label);
+}
+function isValidPlatformLabel(label) {
+  return LABEL_RE.test(label) && !label.includes("--") && !isReservedPlatformLabel(label);
+}
+function platformLabelFromHost(host) {
+  const suffix = `.${PLATFORM_ADDRESS_BASE}`;
+  if (!host.endsWith(suffix)) return null;
+  const label = host.slice(0, -suffix.length);
+  return isValidPlatformLabel(label) ? label : null;
+}
+
 // workers/tenant-router/index.ts
 async function routeTenantRequest(request, env, upstreamFetch = fetch) {
   const incoming = new URL(request.url);
@@ -31,7 +118,7 @@ async function routeTenantRequest(request, env, upstreamFetch = fetch) {
     return Response.redirect(incoming.toString(), 308);
   }
   const host = routerHostname(incoming.hostname);
-  if (!host || host === "realone.com.br" || host.endsWith(".realone.com.br")) {
+  if (!host || host === PLATFORM_ADDRESS_BASE || host.endsWith(`.${PLATFORM_ADDRESS_BASE}`) && !platformLabelFromHost(host)) {
     return new Response("Endere\xE7o indispon\xEDvel", { status: 404 });
   }
   if (request.headers.get("upgrade")) return new Response("Protocolo n\xE3o suportado", { status: 426 });

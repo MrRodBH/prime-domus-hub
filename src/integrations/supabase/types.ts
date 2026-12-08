@@ -7422,6 +7422,39 @@ export type Database = {
           },
         ]
       }
+      tenant_platform_addresses: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          label: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          label: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          label?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_platform_addresses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_portal_exports: {
         Row: {
           connector_id: string
@@ -9873,6 +9906,16 @@ export type Database = {
           generation: number
           hostname: string
           hostname_kind: string
+          tenant_id: string
+          tenant_name: string
+          tenant_slug: string
+        }[]
+      }
+      resolve_public_tenant_by_platform_label: {
+        Args: { _label: string }
+        Returns: {
+          address_label: string
+          authority_mode: string
           tenant_id: string
           tenant_name: string
           tenant_slug: string

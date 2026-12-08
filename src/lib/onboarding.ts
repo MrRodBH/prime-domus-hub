@@ -7,10 +7,10 @@ export interface PrimeirosPassosEntrada { cadastro: EstadoPasso; dominio: Estado
 export interface Passo { id: PassoId; ordem: number; titulo: string; descricao: string; acao: string; destino: DestinoPasso; estado: EstadoPasso }
 export interface AvisoPainel { id: string; titulo: string; descricao: string; destino: DestinoPasso }
 
-/** Ordem definida pelo owner: 1) dados cadastrais, 2) domínio, 3) usuários e permissões, 4) site. */
+/** Ordem definida pelo owner: 1) dados cadastrais, 2) endereço do site (pronto ou domínio próprio), 3) usuários e permissões, 4) site. */
 const DEFINICAO: readonly Omit<Passo, "estado">[] = [
   { id: "cadastro", ordem: 1, titulo: "Preencher os dados cadastrais", descricao: "Confira os dados da imobiliária ou do corretor: documento, CRECI, e-mail e WhatsApp de contato.", acao: "Preencher dados", destino: "/dados-cadastrais" },
-  { id: "dominio", ordem: 2, titulo: "Configurar o domínio", descricao: "Informe o endereço do seu site (ex.: suaimobiliaria.com.br) e siga os registros indicados para conectá-lo.", acao: "Configurar domínio", destino: "/domains" },
+  { id: "dominio", ordem: 2, titulo: "Definir o endereço do site", descricao: "Escolha um endereço pronto, criado na hora, ou conecte o domínio que você já tem.", acao: "Definir endereço", destino: "/domains" },
   { id: "equipe", ordem: 3, titulo: "Configurar usuários e permissões", descricao: "Cadastre os corretores e demais pessoas da equipe e defina o que cada um pode acessar.", acao: "Cadastrar equipe", destino: "/memberships" },
   { id: "site", ordem: 4, titulo: "Personalizar o site", descricao: "Escolha um modelo, as cores e os dados da imobiliária no Construtor de site e publique.", acao: "Abrir o construtor", destino: "/site" },
 ];

@@ -19,7 +19,7 @@ export const obterPrimeirosPassos = createServerFn({ method: "GET" })
   .middleware([requireTenant])
   .handler(async ({ context }): Promise<PrimeirosPassosDto> => {
     const { db, tenantId, ehAdmin } = await acesso(context);
-    const [tenant, dominios, membros, estado, publicado, imoveis, cadastro] = await Promise.all([
+    const [tenant, dominios, membros, estado, publicado, imoveis, cadastro, enderecoPronto] = await Promise.all([
       db.from("tenants").select("nome").eq("id", tenantId).maybeSingle(),
       db.from("tenant_domains").select("status, enabled").eq("tenant_id", tenantId),
       db.from("tenant_members").select("user_id", { count: "exact", head: true }).eq("tenant_id", tenantId).in("membership_status", ["active", "invited"]),
@@ -34,9 +34,10 @@ export const obterPrimeirosPassos = createServerFn({ method: "GET" })
       })(),
       db.from("imoveis").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId),
       db.from("tenant_cadastro").select("tenant_id", { count: "exact", head: true }).eq("tenant_id", tenantId),
+      db.from("tenant_platform_addresses").select("tenant_id", { count: "exact", head: true }).eq("tenant_id", tenantId),
     ]);
     const linhas = (dominios.data ?? []) as { status: string; enabled: boolean }[];
-    const dominio: EstadoPasso = linhas.some((d) => d.enabled && d.status === "active") ? "concluido" : linhas.some((d) => !["removal_pending", "removed"].includes(d.status)) ? "andamento" : "pendente";
+    const dominio: EstadoPasso = (enderecoPronto.count ?? 0) > 0 || linhas.some((d) => d.enabled && d.status === "active") ? "concluido" : linhas.some((d) => !["removal_pending", "removed"].includes(d.status)) ? "andamento" : "pendente";
     const equipe: EstadoPasso = estado.data?.team_reviewed_at || (membros.count ?? 0) > 1 ? "concluido" : "pendente";
     return { empresa: tenant.data?.nome ?? "", ehAdmin, cadastro: (cadastro.count ?? 0) > 0 ? "concluido" : "pendente", dominio, equipe, site: publicado ? "concluido" : "pendente", imoveis: imoveis.count ?? 0 };
   });

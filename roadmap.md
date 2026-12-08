@@ -77,7 +77,12 @@
 - [x] Painel real e prévia do construtor conferidos com um usuário de teste temporário (já removido)
 - [ ] Owner: criar a caixa suporte@realone.com.br antes de usar o Suporte
 - [x] Configurações › Dados cadastrais como 1º passo (4 etapas no sininho e nas boas-vindas)
-- [ ] Endereço pronto na hora (empresa.realone.com.br) para o site nascer no ar sem configurar domínio — escolha do owner em 2026-12-08
+- [x] Etapa 4.1 (painel): Configurações › Domínio com duas opções — endereço pronto (nome comercial → disponibilidade → sugestões) e domínio próprio; endereço pronto conclui o passo 2 — regras testadas; tela não conferida no navegador com usuário real
+- [ ] Etapa 4.1 (ativação): publicar o encaminhador atualizado e a rota *.realone.com.br na Cloudflare (aguarda o "pode ativar" do owner), owner criar o registro curinga no DNS (a chave atual não grava DNS), publicar o app e ligar PLATFORM_ADDRESS_LIVE
+- [ ] Etapa 4.1 (pendente de decisão): identificação da empresa na URL do painel acompanhar o endereço; endereço pronto redirecionar para o domínio próprio quando este estiver ativo
+- [ ] Etapa 4.2: conexão de domínio próprio em um clique nos provedores compatíveis; Registro.br segue manual assistido
+- [ ] Etapa 4.3: redes conectadas (Meta, Google, TikTok, LinkedIn), campanhas simplificadas e painel de KPIs
+- [ ] Etapa 4.4: homologação integrada da jornada
 - [ ] Slug da empresa acompanhar o domínio depois de configurado
 - [x] Tela de domínio: termos técnicos removidos do cartão do domínio
 - [ ] Tela de domínio: trocar o prefixo antigo `_rm-prime` dos registros (muda a regra de verificação; aguarda decisão junto com o endereço pronto)
