@@ -1,4 +1,5 @@
 // src/lib/domains/tenant-router-contract.ts
+var ROUTER_SECRET_MIN_LENGTH = 32;
 var ROUTER_HEADERS = {
   host: "x-realone-router-host",
   timestamp: "x-realone-router-time",
@@ -34,7 +35,7 @@ async function routeTenantRequest(request, env, upstreamFetch = fetch) {
     return new Response("Endere\xE7o indispon\xEDvel", { status: 404 });
   }
   if (request.headers.get("upgrade")) return new Response("Protocolo n\xE3o suportado", { status: 426 });
-  if (!env.TENANT_ROUTER_SECRET || env.TENANT_ROUTER_SECRET.length < 64) return new Response("Conex\xE3o n\xE3o configurada", { status: 503 });
+  if (!env.TENANT_ROUTER_SECRET || env.TENANT_ROUTER_SECRET.length < ROUTER_SECRET_MIN_LENGTH) return new Response("Conex\xE3o n\xE3o configurada", { status: 503 });
   let origin;
   try {
     origin = new URL(env.TENANT_ROUTER_ORIGIN);

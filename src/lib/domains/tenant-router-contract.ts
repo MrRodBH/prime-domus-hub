@@ -1,4 +1,5 @@
 /** Shared wire protocol only; no tenant ids, credentials or network calls. */
+export const ROUTER_SECRET_MIN_LENGTH = 32;
 export const ROUTER_HEADERS = {
   host: "x-realone-router-host",
   timestamp: "x-realone-router-time",

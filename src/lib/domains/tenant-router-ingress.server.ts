@@ -1,4 +1,4 @@
-import { ROUTER_HEADERS, routerHostname, routerSigningPayload, verifyRouterRequest } from "./tenant-router-contract";
+import { ROUTER_HEADERS, ROUTER_SECRET_MIN_LENGTH, routerHostname, routerSigningPayload, verifyRouterRequest } from "./tenant-router-contract";
 
 export class TenantRouterIngressError extends Error {
   constructor() { super("tenant_router_request_denied"); }
@@ -15,7 +15,7 @@ export async function acceptTenantRouterRequest(
   const signature = request.headers.get(ROUTER_HEADERS.signature);
   if (host === null && timestamp === null && signature === null) return request;
   const deny = () => { throw new TenantRouterIngressError(); };
-  if (typeof config.secret !== "string" || config.secret.length < 64 || typeof config.origin !== "string") return deny();
+  if (typeof config.secret !== "string" || config.secret.length < ROUTER_SECRET_MIN_LENGTH || typeof config.origin !== "string") return deny();
   const url = new URL(request.url);
   const origin = new URL(config.origin);
   if (origin.protocol !== "https:" || origin.origin !== config.origin || url.origin !== origin.origin) return deny();

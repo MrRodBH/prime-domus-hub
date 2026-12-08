@@ -34,6 +34,16 @@ Não mudar fallback origin, DNS da RM Prime, certificados, regras existentes ou 
 
 Este Worker resolve encaminhamento, não autorização para editar DNS do cliente. A conexão assistida (Entri/Domain Connect ou integração autorizada com o provedor) é uma entrega separada. O fluxo atual também exige configuração server-side das zonas de leitura de DNS; não declarar onboarding universal pronto sem qualificar essa dependência.
 
+## Correção da validação compartilhada — 2026-12-08
+
+Consultados AGENTS.md, ADR de automação, rollout, este roteiro e commits 39443cf6/fa868477/2e3d0a03. O teste assinado contra a origem publicada retornou 403 antes de encaminhar ao tenant. A validação duplicada é substituída por um mínimo compartilhado de 32 caracteres; a recomendação de geração aleatória forte permanece. Não registrar tamanho, valor ou assinatura de segredos reais.
+
+O subdomínio `cliente-teste.realone.com.br` sugerido no chat NÃO serve como piloto com o contrato atual: todos os hosts próprios Real One são excluídos deliberadamente. Não abrir essa exclusão nem cadastrar tenant por escrita direta para contornar o teste. Nenhum DNS, domínio ou rota global será criado nesta correção. O www ainda retorna 403: DNS corrigido não comprova emissão de certificado ou ativação.
+
+Aceitação pendente: publicar a correção no aplicativo, repetir requisição assinada real e somente depois qualificar tráfego pelo Worker com hostname permitido e autorização de impacto. Um teste direto à origem valida o ingresso, não o caminho público completo nem onboarding universal.
+
+Entrega corretiva: 26 verificações da ponte passaram; ingresso local aceitou a configuração segura existente sem expor credenciais; build OK e /auth no navegador retornou 200 sem erros. Worker atualizado isoladamente via API (HTTP 200), deployment `612a857539f54aaaa1cbce057aec988e`, preservando bindings secretos e variáveis. Não houve criação de domínio, DNS, vínculo tenant ou rota. Próxima ação do owner: Lovable → Publish → Publish changes; depois repetir o teste publicado. Não afirmar etapa 2 concluída antes disso.
+
 Fonte: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/start/advanced-settings/worker-as-origin/
 
 Estado desta entrega: preparação com testes controlados; nenhuma rota Cloudflare ou DNS de produção alterado. Não anunciar operação automática concluída antes da aceitação real.

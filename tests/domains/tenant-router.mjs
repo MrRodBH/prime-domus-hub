@@ -39,6 +39,16 @@ for (const hostname of ['alpha-realty.example', 'beta-realty.example', 'gamma-re
 }
 const signed = saved[0];
 assert.ok(signed);
+// Non-secret boundary fixtures exercise both sides of the same wire contract.
+const minimumEnv = { ...env, TENANT_ROUTER_SECRET: 'a'.repeat(32) };
+assert.equal((await routeTenantRequest(new Request('https://alpha-realty.example/'), minimumEnv, async (request) => {
+  const accepted = await acceptTenantRouterRequest(request, { secret: minimumEnv.TENANT_ROUTER_SECRET, origin: minimumEnv.TENANT_ROUTER_ORIGIN });
+  assert.equal(new URL(accepted.url).hostname, 'alpha-realty.example');
+  await assert.rejects(() => acceptTenantRouterRequest(request.clone(), { secret: 'b'.repeat(32), origin: minimumEnv.TENANT_ROUTER_ORIGIN }));
+  await assert.rejects(() => acceptTenantRouterRequest(request.clone(), { secret: 'a'.repeat(31), origin: minimumEnv.TENANT_ROUTER_ORIGIN }));
+  return new Response('accepted');
+})).status, 200); cases++;
+assert.equal((await routeTenantRequest(new Request('https://alpha-realty.example/'), { ...env, TENANT_ROUTER_SECRET: 'a'.repeat(31) }, () => { throw Error('must not fetch'); })).status, 503); cases++;
 for (const [name, value] of [['x-realone-router-host', 'victim.example'], ['x-realone-router-time', '1700000000000'], ['x-realone-router-signature', '0'.repeat(64)]]) {
   const headers = new Headers(signed.headers); headers.set(name, value);
   await assert.rejects(() => acceptTenantRouterRequest(new Request(signed.url, { headers }), config)); cases++;
@@ -64,7 +74,7 @@ const originRedirect = await routeTenantRequest(new Request('https://alpha-realt
   status: 302, headers: { location: env.TENANT_ROUTER_ORIGIN + '/auth' },
 }));
 assert.equal(originRedirect.headers.get('location'), 'https://alpha-realty.example/auth'); cases++;
-for (const host of ['realone.com.br', 'origin.realone.com.br', 'preview.lovable.app', '127.0.0.1']) {
+for (const host of ['realone.com.br', 'origin.realone.com.br', 'cliente-teste.realone.com.br', 'preview.lovable.app', 'router.workers.dev', '127.0.0.1']) {
   assert.equal((await routeTenantRequest(new Request(`https://${host}/`), env, () => { throw Error('must not fetch'); })).status, 404); cases++;
 }
 assert.equal((await routeTenantRequest(new Request('https://alpha-realty.example'), { ...env, TENANT_ROUTER_SECRET: '' }, upstream)).status, 503); cases++;

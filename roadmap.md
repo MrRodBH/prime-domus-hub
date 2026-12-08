@@ -1,5 +1,6 @@
 # Roadmap — importação do modelo RM Prime
-- [ ] Roteamento automático por Worker: ponte testada e Worker publicado sem rotas; aguarda segredo compartilhado copiado pelo owner ao Worker, publicação do Real One e homologação/confirmacão da mudança de tráfego.
+- [ ] Roteamento automático por Worker: corrigir validação compartilhada, publicar Real One e homologar antes de qualquer mudança de tráfego; segredo já configurado nos dois ambientes.
+- [ ] Domínio www RM Prime: apontamentos corrigidos; aguarda validação da hospedagem e teste de redirecionamento.
 - [x] Orientar onde criar token Cloudflare restrito para Workers e zona realone.com.br, sem compartilhar a chave no chat.
 - [x] Corrigir GET / no preview sem atribuir uma empresa por padrão — /auth abre com HTTP 200
 - [x] Etapa 1a: dashboard operacional (KPIs, 4 gráficos, alertas) no painel da empresa

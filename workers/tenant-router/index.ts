@@ -1,4 +1,4 @@
-import { ROUTER_HEADERS, routerHostname, routerSigningPayload, signRouterRequest } from "../../src/lib/domains/tenant-router-contract";
+import { ROUTER_HEADERS, ROUTER_SECRET_MIN_LENGTH, routerHostname, routerSigningPayload, signRouterRequest } from "../../src/lib/domains/tenant-router-contract";
 
 export interface TenantRouterEnv {
   TENANT_ROUTER_SECRET: string;
@@ -17,7 +17,7 @@ export async function routeTenantRequest(request: Request, env: TenantRouterEnv,
     return new Response("Endereço indisponível", { status: 404 });
   }
   if (request.headers.get("upgrade")) return new Response("Protocolo não suportado", { status: 426 });
-  if (!env.TENANT_ROUTER_SECRET || env.TENANT_ROUTER_SECRET.length < 64) return new Response("Conexão não configurada", { status: 503 });
+  if (!env.TENANT_ROUTER_SECRET || env.TENANT_ROUTER_SECRET.length < ROUTER_SECRET_MIN_LENGTH) return new Response("Conexão não configurada", { status: 503 });
   let origin: URL;
   try { origin = new URL(env.TENANT_ROUTER_ORIGIN); } catch { return new Response("Conexão não configurada", { status: 503 }); }
   if (origin.protocol !== "https:" || origin.origin !== env.TENANT_ROUTER_ORIGIN || origin.username || origin.password || origin.hostname === host) {
