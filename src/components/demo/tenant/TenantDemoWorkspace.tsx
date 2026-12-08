@@ -21,7 +21,7 @@ import { DEMO_IMOVEIS, DEMO_USUARIO, buildDemoEquipe, buildDemoLeads } from "./d
 export type DemoModulo = PainelSub;
 export const DEMO_MODULOS: readonly string[] = PAINEL_SUBS;
 // Na demonstração a empresa fictícia já concluiu os primeiros passos e tem imóveis: o sininho não tem pendências.
-const DEMO_PASSOS = resumirPrimeirosPassos({ dominio: "concluido", equipe: "concluido", site: "concluido", imoveis: DEMO_IMOVEIS.length });
+const DEMO_PASSOS = resumirPrimeirosPassos({ cadastro: "concluido", dominio: "concluido", equipe: "concluido", site: "concluido", imoveis: DEMO_IMOVEIS.length });
 
 export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
   const navigate = useNavigate();
@@ -98,6 +98,7 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
               acaoImovel={null}
             />
           ) : null}
+          {modulo === "/dados-cadastrais" ? <DemoIndisponivel titulo="Dados cadastrais" texto="Dados da imobiliária ou do corretor: documento, CRECI, e-mail e WhatsApp de contato e endereço comercial." bloquear={bloquear} /> : null}
           {modulo === "/domains" ? <DemoIndisponivel titulo="Domínio da imobiliária" texto="Informe o endereço do seu site, publique os registros indicados no provedor do domínio e acompanhe a conexão e o certificado de segurança." bloquear={bloquear} /> : null}
           {modulo === "/faq" ? <FaqPainel ajuda={<Button asChild variant="outline"><Link to="/demonstracao" search={{ modulo: "/suporte" }}>Falar com o suporte</Link></Button>} /> : null}
           {modulo === "/suporte" ? <SuporteForm enviando={false} enviado={false} onEnviar={bloquear} /> : null}

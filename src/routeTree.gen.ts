@@ -87,6 +87,7 @@ import { Route as AuthenticatedTenantSlugAdminCmsTransferenciaRouteImport } from
 import { Route as AuthenticatedTenantSlugAdminConfiguracoesRouteImport } from './routes/_authenticated.$tenantSlug.admin.configuracoes'
 import { Route as AuthenticatedTenantSlugAdminCorretoresRouteImport } from './routes/_authenticated.$tenantSlug.admin.corretores'
 import { Route as AuthenticatedTenantSlugAdminCrmOperacoesRouteImport } from './routes/_authenticated.$tenantSlug.admin.crm-operacoes'
+import { Route as AuthenticatedTenantSlugAdminDadosCadastraisRouteImport } from './routes/_authenticated.$tenantSlug.admin.dados-cadastrais'
 import { Route as AuthenticatedTenantSlugAdminDomainsRouteImport } from './routes/_authenticated.$tenantSlug.admin.domains'
 import { Route as AuthenticatedTenantSlugAdminEquipesRouteImport } from './routes/_authenticated.$tenantSlug.admin.equipes'
 import { Route as AuthenticatedTenantSlugAdminFaqRouteImport } from './routes/_authenticated.$tenantSlug.admin.faq'
@@ -576,6 +577,12 @@ const AuthenticatedTenantSlugAdminCrmOperacoesRoute =
     path: '/crm-operacoes',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
+const AuthenticatedTenantSlugAdminDadosCadastraisRoute =
+  AuthenticatedTenantSlugAdminDadosCadastraisRouteImport.update({
+    id: '/dados-cadastrais',
+    path: '/dados-cadastrais',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
 const AuthenticatedTenantSlugAdminDomainsRoute =
   AuthenticatedTenantSlugAdminDomainsRouteImport.update({
     id: '/domains',
@@ -1005,6 +1012,7 @@ export interface FileRoutesByFullPath {
   '/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
+  '/$tenantSlug/admin/dados-cadastrais': typeof AuthenticatedTenantSlugAdminDadosCadastraisRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
   '/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
@@ -1138,6 +1146,7 @@ export interface FileRoutesByTo {
   '/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
+  '/$tenantSlug/admin/dados-cadastrais': typeof AuthenticatedTenantSlugAdminDadosCadastraisRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
   '/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
@@ -1278,6 +1287,7 @@ export interface FileRoutesById {
   '/_authenticated/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/_authenticated/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/_authenticated/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
+  '/_authenticated/$tenantSlug/admin/dados-cadastrais': typeof AuthenticatedTenantSlugAdminDadosCadastraisRoute
   '/_authenticated/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/_authenticated/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
   '/_authenticated/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
@@ -1418,6 +1428,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/configuracoes'
     | '/$tenantSlug/admin/corretores'
     | '/$tenantSlug/admin/crm-operacoes'
+    | '/$tenantSlug/admin/dados-cadastrais'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
     | '/$tenantSlug/admin/faq'
@@ -1551,6 +1562,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/configuracoes'
     | '/$tenantSlug/admin/corretores'
     | '/$tenantSlug/admin/crm-operacoes'
+    | '/$tenantSlug/admin/dados-cadastrais'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
     | '/$tenantSlug/admin/faq'
@@ -1690,6 +1702,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$tenantSlug/admin/configuracoes'
     | '/_authenticated/$tenantSlug/admin/corretores'
     | '/_authenticated/$tenantSlug/admin/crm-operacoes'
+    | '/_authenticated/$tenantSlug/admin/dados-cadastrais'
     | '/_authenticated/$tenantSlug/admin/domains'
     | '/_authenticated/$tenantSlug/admin/equipes'
     | '/_authenticated/$tenantSlug/admin/faq'
@@ -2344,6 +2357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminCrmOperacoesRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
+    '/_authenticated/$tenantSlug/admin/dados-cadastrais': {
+      id: '/_authenticated/$tenantSlug/admin/dados-cadastrais'
+      path: '/dados-cadastrais'
+      fullPath: '/$tenantSlug/admin/dados-cadastrais'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminDadosCadastraisRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
     '/_authenticated/$tenantSlug/admin/domains': {
       id: '/_authenticated/$tenantSlug/admin/domains'
       path: '/domains'
@@ -2917,6 +2937,7 @@ interface AuthenticatedTenantSlugAdminRouteChildren {
   AuthenticatedTenantSlugAdminConfiguracoesRoute: typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   AuthenticatedTenantSlugAdminCorretoresRoute: typeof AuthenticatedTenantSlugAdminCorretoresRoute
   AuthenticatedTenantSlugAdminCrmOperacoesRoute: typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
+  AuthenticatedTenantSlugAdminDadosCadastraisRoute: typeof AuthenticatedTenantSlugAdminDadosCadastraisRoute
   AuthenticatedTenantSlugAdminDomainsRoute: typeof AuthenticatedTenantSlugAdminDomainsRoute
   AuthenticatedTenantSlugAdminEquipesRoute: typeof AuthenticatedTenantSlugAdminEquipesRoute
   AuthenticatedTenantSlugAdminFaqRoute: typeof AuthenticatedTenantSlugAdminFaqRoute
@@ -2974,6 +2995,8 @@ const AuthenticatedTenantSlugAdminRouteChildren: AuthenticatedTenantSlugAdminRou
       AuthenticatedTenantSlugAdminCorretoresRoute,
     AuthenticatedTenantSlugAdminCrmOperacoesRoute:
       AuthenticatedTenantSlugAdminCrmOperacoesRoute,
+    AuthenticatedTenantSlugAdminDadosCadastraisRoute:
+      AuthenticatedTenantSlugAdminDadosCadastraisRoute,
     AuthenticatedTenantSlugAdminDomainsRoute:
       AuthenticatedTenantSlugAdminDomainsRoute,
     AuthenticatedTenantSlugAdminEquipesRoute:

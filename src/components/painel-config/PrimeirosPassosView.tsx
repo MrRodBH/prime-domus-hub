@@ -1,4 +1,4 @@
-// Tela Configurações › Primeiros passos: as três etapas na ordem definida pelo owner. Usada pelo painel e pela demonstração.
+// Tela Configurações › Primeiros passos: as quatro etapas na ordem definida pelo owner. Usada pelo painel e pela demonstração.
 import type { ReactNode } from "react";
 import { CheckCircle2, Circle, Clock, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ export function PrimeirosPassosView({ empresa, passos, completo, semImoveis, ren
       <div>
         <h2 className="font-heading text-lg font-semibold">{completo ? `Tudo pronto, ${empresa}!` : `Seja bem-vindo, ${empresa}!`}</h2>
         <p className="text-sm text-muted-foreground">
-          {completo ? "As três configurações essenciais estão concluídas. Você pode revê-las quando quiser." : "Siga as três etapas abaixo, nesta ordem, para colocar sua imobiliária no ar."}
+          {completo ? "As quatro configurações essenciais estão concluídas. Você pode revê-las quando quiser." : "Siga as quatro etapas abaixo, nesta ordem, para colocar sua imobiliária no ar."}
         </p>
       </div>
       <ol className="space-y-3">

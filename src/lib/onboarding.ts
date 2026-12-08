@@ -1,17 +1,18 @@
 // Primeiros passos da empresa no painel: regra única usada pelo sininho, pela faixa de boas-vindas e por Configurações.
 export type EstadoPasso = "pendente" | "andamento" | "concluido";
-export type PassoId = "dominio" | "equipe" | "site";
-export type DestinoPasso = "/domains" | "/memberships" | "/site" | "/imoveis/novo";
+export type PassoId = "cadastro" | "dominio" | "equipe" | "site";
+export type DestinoPasso = "/dados-cadastrais" | "/domains" | "/memberships" | "/site" | "/imoveis/novo";
 
-export interface PrimeirosPassosEntrada { dominio: EstadoPasso; equipe: EstadoPasso; site: EstadoPasso; imoveis: number }
+export interface PrimeirosPassosEntrada { cadastro: EstadoPasso; dominio: EstadoPasso; equipe: EstadoPasso; site: EstadoPasso; imoveis: number }
 export interface Passo { id: PassoId; ordem: number; titulo: string; descricao: string; acao: string; destino: DestinoPasso; estado: EstadoPasso }
 export interface AvisoPainel { id: string; titulo: string; descricao: string; destino: DestinoPasso }
 
-/** Ordem definida pelo owner: 1) domínio, 2) usuários e permissões, 3) site. */
+/** Ordem definida pelo owner: 1) dados cadastrais, 2) domínio, 3) usuários e permissões, 4) site. */
 const DEFINICAO: readonly Omit<Passo, "estado">[] = [
-  { id: "dominio", ordem: 1, titulo: "Configurar o domínio", descricao: "Informe o endereço do seu site (ex.: suaimobiliaria.com.br) e siga os registros indicados para conectá-lo.", acao: "Configurar domínio", destino: "/domains" },
-  { id: "equipe", ordem: 2, titulo: "Configurar usuários e permissões", descricao: "Cadastre os corretores e demais pessoas da equipe e defina o que cada um pode acessar.", acao: "Cadastrar equipe", destino: "/memberships" },
-  { id: "site", ordem: 3, titulo: "Personalizar o site", descricao: "Escolha um modelo, as cores e os dados da imobiliária no Construtor de site e publique.", acao: "Abrir o construtor", destino: "/site" },
+  { id: "cadastro", ordem: 1, titulo: "Preencher os dados cadastrais", descricao: "Confira os dados da imobiliária ou do corretor: documento, CRECI, e-mail e WhatsApp de contato.", acao: "Preencher dados", destino: "/dados-cadastrais" },
+  { id: "dominio", ordem: 2, titulo: "Configurar o domínio", descricao: "Informe o endereço do seu site (ex.: suaimobiliaria.com.br) e siga os registros indicados para conectá-lo.", acao: "Configurar domínio", destino: "/domains" },
+  { id: "equipe", ordem: 3, titulo: "Configurar usuários e permissões", descricao: "Cadastre os corretores e demais pessoas da equipe e defina o que cada um pode acessar.", acao: "Cadastrar equipe", destino: "/memberships" },
+  { id: "site", ordem: 4, titulo: "Personalizar o site", descricao: "Escolha um modelo, as cores e os dados da imobiliária no Construtor de site e publique.", acao: "Abrir o construtor", destino: "/site" },
 ];
 
 export function resumirPrimeirosPassos(entrada: PrimeirosPassosEntrada) {

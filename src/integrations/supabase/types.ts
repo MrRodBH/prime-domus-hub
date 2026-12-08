@@ -6265,6 +6265,69 @@ export type Database = {
           },
         ]
       }
+      tenant_cadastro: {
+        Row: {
+          address: NonNullable<Json>
+          created_at: string
+          creci: string
+          creci_uf: string
+          document: string
+          email: string
+          legal_name: string
+          person_type: string
+          phone: string
+          responsible_name: string
+          tenant_id: string
+          trade_name: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: NonNullable<Json>
+          created_at?: string
+          creci: string
+          creci_uf: string
+          document: string
+          email: string
+          legal_name: string
+          person_type: string
+          phone?: string
+          responsible_name?: string
+          tenant_id: string
+          trade_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp: string
+        }
+        Update: {
+          address?: NonNullable<Json>
+          created_at?: string
+          creci?: string
+          creci_uf?: string
+          document?: string
+          email?: string
+          legal_name?: string
+          person_type?: string
+          phone?: string
+          responsible_name?: string
+          tenant_id?: string
+          trade_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_cadastro_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_domains: {
         Row: {
           activated_at: string | null

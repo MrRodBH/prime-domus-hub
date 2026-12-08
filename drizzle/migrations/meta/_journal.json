@@ -127,6 +127,13 @@
       "when": 1796760139630,
       "tag": "0017_lead_temperaturas",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796764428407,
+      "tag": "0018_tenant_cadastro",
+      "breakpoints": true
     }
   ]
 }

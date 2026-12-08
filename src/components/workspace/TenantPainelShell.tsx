@@ -31,6 +31,7 @@ const ROTAS = {
   "/blog": "/$tenantSlug/admin/blog",
   "/taxas": "/$tenantSlug/admin/taxas",
   "/configuracoes": "/$tenantSlug/admin/configuracoes",
+  "/dados-cadastrais": "/$tenantSlug/admin/dados-cadastrais",
   "/domains": "/$tenantSlug/admin/domains",
   "/site": "/$tenantSlug/admin/site",
   "/faq": "/$tenantSlug/admin/faq",

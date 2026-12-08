@@ -9,6 +9,7 @@ import { PrimeirosPassosView } from "./PrimeirosPassosView";
 
 export const PRIMEIROS_PASSOS_KEY = ["painel-primeiros-passos"] as const;
 export const DESTINO_PASSO = {
+  "/dados-cadastrais": "/$tenantSlug/admin/dados-cadastrais",
   "/domains": "/$tenantSlug/admin/domains",
   "/memberships": "/$tenantSlug/admin/memberships",
   "/site": "/$tenantSlug/admin/site",

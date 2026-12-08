@@ -76,3 +76,8 @@
 - [x] Temperatura do cliente marcada à mão pelo corretor na ficha do lead (resposta do owner; substitui a regra automática) — marcação na ficha não conferida no navegador (empresa sem leads)
 - [x] Painel real e prévia do construtor conferidos com um usuário de teste temporário (já removido)
 - [ ] Owner: criar a caixa suporte@realone.com.br antes de usar o Suporte
+- [x] Configurações › Dados cadastrais como 1º passo (4 etapas no sininho e nas boas-vindas)
+- [ ] Endereço pronto na hora (empresa.realone.com.br) para o site nascer no ar sem configurar domínio — escolha do owner em 2026-12-08
+- [ ] Slug da empresa acompanhar o domínio depois de configurado
+- [x] Tela de domínio: termos técnicos removidos do cartão do domínio
+- [ ] Tela de domínio: trocar o prefixo antigo `_rm-prime` dos registros (muda a regra de verificação; aguarda decisão junto com o endereço pronto)

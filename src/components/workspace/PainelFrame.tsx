@@ -27,6 +27,7 @@ export const PAINEL_MENU = [
   { rotulo: "Simulação SFH", sub: "/taxas", icone: Percent, filhos: [] },
   { rotulo: "Configurações", sub: "/configuracoes", icone: Settings, filhos: [
     { rotulo: "Primeiros passos", sub: "/configuracoes" },
+    { rotulo: "Dados cadastrais", sub: "/dados-cadastrais" },
     { rotulo: "Domínio", sub: "/domains" },
     { rotulo: "Construtor de site", sub: "/site" },
   ] },
