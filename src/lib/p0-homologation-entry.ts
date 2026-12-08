@@ -41,9 +41,9 @@ export function resolveP0HomologationEntry(
     url.hostname = forwardedHostname;
     url.port = "";
   }
-  // Owner decision 2026-12-07: the SaaS host opens its public presentation page
-  // (indexable, links to /auth); hosting previews remain demonstrations.
-  url.pathname = P0_HOMOLOGATION_HOSTS.has(hostname) ? "/plataforma" : "/demonstracao";
+  // Owner correction 2026-12-08: restore the demonstration entry on SaaS hosts;
+  // preserve the request hostname and leave tenant domains untouched.
+  url.pathname = "/demonstracao";
   url.search = "";
   url.hash = "";
   return url.toString();

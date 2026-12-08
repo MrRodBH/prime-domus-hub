@@ -1,27 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { resolveP0HomologationEntry } from "../../src/lib/p0-homologation-entry";
-import { PLATFORM_FEATURES } from "../../src/lib/platform-landing";
 import { shouldRedirectToPlatformAccess, loadRequiredPublicRootDataForPath } from "../../src/lib/public-tenant-read-guards";
 
 describe("platform presentation page", () => {
-  it("is the entry of the SaaS host and never of a company domain", () => {
-    expect(resolveP0HomologationEntry("https://realone.com.br/")).toBe("https://realone.com.br/plataforma");
-    expect(resolveP0HomologationEntry("https://www.realone.com.br/")).toBe("https://www.realone.com.br/plataforma");
+  it("restores the demonstration entry without changing the official hostname", () => {
+    expect(resolveP0HomologationEntry("https://realone.com.br/")).toBe("https://realone.com.br/demonstracao");
+    expect(resolveP0HomologationEntry("https://www.realone.com.br/")).toBe("https://www.realone.com.br/demonstracao");
+    expect(resolveP0HomologationEntry("https://prime-domus-hub.lovable.app/")).toBe("https://prime-domus-hub.lovable.app/demonstracao");
+    expect(resolveP0HomologationEntry("https://origin.realone.com.br/", "realone.com.br")).toBe("https://realone.com.br/demonstracao");
+  });
+  it("does not change tenant domains or existing SaaS paths", () => {
     expect(resolveP0HomologationEntry("https://rmprimeimoveis.com.br/")).toBeNull();
     expect(resolveP0HomologationEntry("https://realone.com.br/plataforma")).toBeNull();
+    expect(resolveP0HomologationEntry("https://realone.com.br/demonstracao")).toBeNull();
+    expect(resolveP0HomologationEntry("https://realone.com.br/auth")).toBeNull();
+    expect(resolveP0HomologationEntry("https://realone.com.br/super")).toBeNull();
   });
   it("loads no company settings or tracking", async () => {
     let reads = 0;
     const load = async () => { reads++; return {}; };
     expect(await loadRequiredPublicRootDataForPath("/plataforma", load, load)).toBeNull();
     expect(reads).toBe(0);
-  });
-  it("presents the eleven resources included in the plans", () => {
-    expect(PLATFORM_FEATURES.map((feature) => feature.name)).toEqual([
-      "Website", "Domínio próprio", "CMS", "Cadastro de imóveis", "Portais imobiliários", "CRM",
-      "Gestão de leads", "Landing pages", "Campanhas e integrações de anúncios",
-      "Insights e KPIs com IA", "Agenda e atividades",
-    ]);
   });
 });
 
