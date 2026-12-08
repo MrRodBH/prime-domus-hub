@@ -22,6 +22,7 @@ import type { PublicTrackingSnapshotDto } from "../lib/tracking/tracking-contrac
 type RootLoaderData = {
   tenantIndependent: boolean;
   tenantLogin: boolean;
+  sitePending: boolean;
   faviconUrl: string | null;
   tracking: PublicTrackingSnapshotDto | null;
   brandingV2: Record<string, string | undefined>;
@@ -33,6 +34,7 @@ import { CmsPreviewOverlay } from "../components/site/CmsPreviewOverlay";
 import { CampaignRenderer } from "../components/site/CampaignRenderer";
 import { PublicTrackingRuntime } from "../components/site/PublicTrackingRuntime";
 import { Toaster } from "../components/ui/sonner";
+import { SiteEmConfiguracao } from "../components/site/SiteEmConfiguracao";
 
 function NotFoundComponent() {
   return (
@@ -110,13 +112,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     }
   },
   loader: async ({ location }): Promise<RootLoaderData> => {
+    let pendingName = null as string | null;
     const publicRootData = await loadRequiredPublicRootDataForPath(
       location.pathname,
       async () => {
-        const { obterSiteSettings } = await import("../lib/api/site.functions");
-        return obterSiteSettings();
+        const { obterSitePublico } = await import("../lib/api/site.functions");
+        const state = await obterSitePublico();
+        if (state.status === "pending") {
+          pendingName = state.siteName || "Imobiliária";
+          return null;
+        }
+        return state.settings;
       },
       async () => {
+        if (pendingName !== null) return null;
         const { getPublicTrackingSnapshot } = await import("../lib/api/tenant-tracking.functions");
         return getPublicTrackingSnapshot();
       },
@@ -126,6 +135,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       return {
         tenantIndependent: true as const,
         tenantLogin: /^\/[^/]+\/auth\/?$/.test(location.pathname),
+        sitePending: false,
         faviconUrl: PLATFORM_FAVICON,
         tracking: null,
         brandingV2: {},
@@ -135,10 +145,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     }
 
     const { settings, meta: tracking } = publicRootData;
+    if (!settings) {
+      // The company exists but has not published its website yet.
+      return {
+        tenantIndependent: false as const,
+        tenantLogin: false,
+        sitePending: true,
+        faviconUrl: null,
+        tracking: null,
+        brandingV2: {},
+        seoGlobal: {},
+        siteName: pendingName ?? "Imobiliária",
+      };
+    }
 
     return {
       tenantIndependent: false as const,
       tenantLogin: false,
+      sitePending: false,
       faviconUrl: settings.branding.favicon_url ?? null,
       tracking,
       brandingV2: (settings.branding_v2 ?? {}) as Record<string, string | undefined>,
@@ -151,7 +175,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const bv2 = (loaderData?.brandingV2 ?? {}) as Record<string, string | undefined>;
     const platform = loaderData?.tenantIndependent !== false;
     const siteName = loaderData?.siteName || (platform ? PLATFORM_NAME : "Imóveis");
-    const title = platform ? PLATFORM_NAME : seo.default_title || siteName;
+    const pending = loaderData?.sitePending === true;
+    const title = platform ? PLATFORM_NAME : pending ? `${siteName} — site em configuração` : seo.default_title || siteName;
     const description = platform
       ? "Real One — plataforma de gestão e tecnologia com IA para imobiliárias."
       : seo.default_description || "";
@@ -198,9 +223,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           ? [{ name: "twitter:site", content: seo.twitter_handle } as Record<string, string>]
           : []),
         { name: "theme-color", content: bv2.color_primary || "#0b3a3a" },
+        ...(pending ? [{ name: "robots", content: "noindex" }] : []),
       ],
       links,
-      scripts: platform ? [] : [
+      scripts: platform || pending ? [] : [
         {
           type: "application/ld+json",
           children: JSON.stringify({
@@ -208,7 +234,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "@type": "RealEstateAgent",
             name: siteName,
             description,
-            areaServed: ["Belo Horizonte", "Nova Lima", "Minas Gerais"],
           }),
         },
       ],
@@ -253,6 +278,10 @@ function RootComponent() {
       import("../lib/attribution").then((m) => m.captureAttribution()).catch(() => {});
     });
   }, [loaderData.tenantIndependent, preview, router]);
+
+  if (loaderData.sitePending) {
+    return <SiteEmConfiguracao name={loaderData.siteName} />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

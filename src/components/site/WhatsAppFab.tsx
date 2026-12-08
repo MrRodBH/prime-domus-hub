@@ -18,10 +18,13 @@ export function WhatsAppFab() {
   if (isAdmin) return null;
 
 
-  const numero = site?.contato?.whatsapp?.replace(/\D/g, "") || "5531999990001";
-  const nome = site?.branding?.site_name || "RM Prime Imóveis";
+  const digits = site?.contato?.whatsapp?.replace(/\D/g, "") ?? "";
+  // No number configured: no button. Never fall back to someone else's contact.
+  if (!digits) return null;
+  const numero = digits.length <= 11 ? `55${digits}` : digits;
+  const nome = site?.branding?.site_name;
   const msg = encodeURIComponent(
-    `Olá, ${nome}! Vim pelo site e gostaria de mais informações.`,
+    `Olá${nome ? `, ${nome}` : ""}! Vim pelo site e gostaria de mais informações.`,
   );
   const href = `https://wa.me/${numero}?text=${msg}`;
 

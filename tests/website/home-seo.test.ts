@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   HOME_FALLBACK_DESCRIPTION,
-  HOME_FALLBACK_TITLE,
+  HOME_FALLBACK_TITLE_SUFFIX,
   PLATFORM_DESCRIPTION,
   PLATFORM_TITLE,
   resolveHomeSeo,
@@ -30,10 +30,11 @@ test("plataforma sem tenant apresenta o Real One com IA", () => {
   expect(seo.description).toBe(PLATFORM_DESCRIPTION);
 });
 
-test("tenant sem SEO configurado mantém a copy aprovada do monólito", () => {
-  const seo = resolveHomeSeo({ seoTitle: "", seoDescription: "" });
-  expect(seo.title).toBe("RM Prime Imóveis — Alto padrão em Belo Horizonte");
-  expect(seo.title).toBe(HOME_FALLBACK_TITLE);
+test("empresa sem SEO configurado usa o próprio nome e uma copy neutra", () => {
+  const seo = resolveHomeSeo({ seoTitle: "", seoDescription: "", name: "Imobiliária Exemplo" });
+  expect(seo.title).toBe(`Imobiliária Exemplo — ${HOME_FALLBACK_TITLE_SUFFIX}`);
+  expect(resolveHomeSeo({ seoTitle: "", seoDescription: "" }).title).toBe(`Imobiliária — ${HOME_FALLBACK_TITLE_SUFFIX}`);
+  expect(seo.title).not.toContain("RM Prime");
   expect(seo.description).toBe(HOME_FALLBACK_DESCRIPTION);
 });
 

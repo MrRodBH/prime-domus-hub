@@ -8,6 +8,9 @@ export function buildBrandingCss(
     color_accent: "--accent",
     color_button: "--ring",
     color_link: "--gold",
+    color_ink: "--petroleum",
+    color_background: "--linen",
+    color_soft: "--tiffany",
   };
   const decls: string[] = [];
   for (const [k, v] of Object.entries(map)) {

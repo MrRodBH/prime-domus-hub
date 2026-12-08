@@ -22,6 +22,7 @@ import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PlataformaRouteImport } from './routes/plataforma'
+import { Route as PreviaSiteRouteImport } from './routes/previa-site'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -204,6 +205,11 @@ const PlanosRoute = PlanosRouteImport.update({
 const PlataformaRoute = PlataformaRouteImport.update({
   id: '/plataforma',
   path: '/plataforma',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviaSiteRoute = PreviaSiteRouteImport.update({
+  id: '/previa-site',
+  path: '/previa-site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -907,6 +913,7 @@ export interface FileRoutesByFullPath {
   '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
+  '/previa-site': typeof PreviaSiteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1040,6 +1047,7 @@ export interface FileRoutesByTo {
   '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
+  '/previa-site': typeof PreviaSiteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1170,6 +1178,7 @@ export interface FileRoutesById {
   '/pagamento': typeof PagamentoRoute
   '/planos': typeof PlanosRoute
   '/plataforma': typeof PlataformaRoute
+  '/previa-site': typeof PreviaSiteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1305,6 +1314,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/planos'
     | '/plataforma'
+    | '/previa-site'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1438,6 +1448,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/planos'
     | '/plataforma'
+    | '/previa-site'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1567,6 +1578,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/planos'
     | '/plataforma'
+    | '/previa-site'
     | '/privacidade'
     | '/reset-password'
     | '/sitemap.xml'
@@ -1702,6 +1714,7 @@ export interface RootRouteChildren {
   PagamentoRoute: typeof PagamentoRoute
   PlanosRoute: typeof PlanosRoute
   PlataformaRoute: typeof PlataformaRoute
+  PreviaSiteRoute: typeof PreviaSiteRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1822,6 +1835,13 @@ declare module '@tanstack/react-router' {
       path: '/plataforma'
       fullPath: '/plataforma'
       preLoaderRoute: typeof PlataformaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/previa-site': {
+      id: '/previa-site'
+      path: '/previa-site'
+      fullPath: '/previa-site'
+      preLoaderRoute: typeof PreviaSiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -2980,6 +3000,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagamentoRoute: PagamentoRoute,
   PlanosRoute: PlanosRoute,
   PlataformaRoute: PlataformaRoute,
+  PreviaSiteRoute: PreviaSiteRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

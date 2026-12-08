@@ -14,6 +14,7 @@ import {
 import { loadPublishedConfigurationForTenant } from "@/lib/api/tenant-configuration-authority.server";
 import { normalizeConfigurationSnapshot } from "@/lib/api/configuration-registry";
 import { publicTenantFavicon, tenantLoginBranding } from "@/lib/brand-assets";
+import { colorsFromConfiguration, isDarkColor, resolveTemplate, type PaletteColors, type SiteTemplateId } from "@/lib/site-templates/catalog";
 
 // Presentation only: URL slug cannot select a company or grant access.
 export const obterIdentidadeAcessoEmpresa = createServerFn({ method: "GET" })
@@ -49,7 +50,11 @@ export interface SiteSettings {
     font_secondary?: string;
     logo_mobile_path?: string | null;
     logo_mobile_url?: string | null;
+    color_ink?: string;
+    color_background?: string;
+    color_soft?: string;
   };
+  template: { id: SiteTemplateId; colors: PaletteColors; heading_font: string; body_font: string };
   empresa: {
     razao_social?: string;
     nome_fantasia?: string;
@@ -107,6 +112,8 @@ export interface SiteSettings {
     linkedin?: string;
     creci?: string;
     localizacao?: string;
+    cidade?: string;
+    youtube?: string;
   };
   pagina_lancamentos: {
     eyebrow?: string;
@@ -194,7 +201,7 @@ async function resolveConfigurationMedia(
   tenantId: string,
   snapshot: SnapshotRecord,
 ): Promise<Map<string, ResolvedMedia>> {
-  const keys = ["primary_logo", "secondary_logo", "favicon", "default_og_image"] as const;
+  const keys = ["primary_logo", "secondary_logo", "favicon", "default_og_image", "hero_image"] as const;
   const requested = keys.flatMap((key) => {
     const value = snapshot[key];
     return typeof value === "string" && value.length > 0 ? [{ key, id: value }] : [];
@@ -265,6 +272,10 @@ export async function projectConfigurationToSiteSettings(
   const secondaryLogo = media.get("secondary_logo");
   const favicon = media.get("favicon");
   const ogImage = media.get("default_og_image");
+  const heroImage = media.get("hero_image");
+  if (heroImage) { homeHero.image_path = heroImage.path; homeHero.image_url = heroImage.url; }
+  const template = resolveTemplate(snapshot.website_theme);
+  const colors = colorsFromConfiguration(snapshot);
 
   return {
     branding: {
@@ -284,6 +295,15 @@ export async function projectConfigurationToSiteSettings(
       font_secondary: stringValue(snapshot, "heading_font"),
       logo_mobile_path: secondaryLogo?.path ?? null,
       logo_mobile_url: secondaryLogo?.url ?? null,
+      color_ink: isDarkColor(colors.background) ? colors.text : colors.primary,
+      color_background: colors.background,
+      color_soft: colors.secondary,
+    },
+    template: {
+      id: template.id,
+      colors,
+      heading_font: stringValue(snapshot, "heading_font") ?? template.headingFont,
+      body_font: stringValue(snapshot, "body_font") ?? template.bodyFont,
     },
     empresa: {
       razao_social: stringValue(snapshot, "legal_name"),
@@ -325,6 +345,8 @@ export async function projectConfigurationToSiteSettings(
       linkedin: normalizePublicNavigationUrl(stringValue(snapshot, "linkedin") ?? "") ?? undefined,
       creci: stringValue(snapshot, "creci_or_registration"),
       localizacao: stringValue(snapshot, "location_description"),
+      cidade: [stringValue(snapshot, "city"), stringValue(snapshot, "state")].filter(Boolean).join(" - ") || undefined,
+      youtube: normalizePublicNavigationUrl(stringValue(snapshot, "youtube") ?? "") ?? undefined,
     },
     pagina_lancamentos: paginaLancamentos,
     home_diferenciais: diferenciais,
@@ -348,6 +370,25 @@ export const obterSiteSettings = createServerFn({ method: "GET" }).handler(async
   const tenant = await requirePublicTenantFromRequest();
   const published = await loadPublishedConfigurationForTenant(tenant.id);
   return projectConfigurationToSiteSettings(tenant.id, published.snapshot);
+});
+
+export type PublicSiteState =
+  | { status: "published"; settings: SiteSettings }
+  | { status: "pending"; siteName: string };
+
+/** Public website entry: a company that has not published yet gets the waiting page, not an error. */
+export const obterSitePublico = createServerFn({ method: "GET" }).handler(async (): Promise<PublicSiteState> => {
+  const tenant = await requirePublicTenantFromRequest();
+  let published: Awaited<ReturnType<typeof loadPublishedConfigurationForTenant>>;
+  try {
+    published = await loadPublishedConfigurationForTenant(tenant.id);
+  } catch (error) {
+    if (error instanceof Error && error.message === "tenant_configuration_published_missing") {
+      return { status: "pending", siteName: tenant.nome };
+    }
+    throw error;
+  }
+  return { status: "published", settings: await projectConfigurationToSiteSettings(tenant.id, published.snapshot) };
 });
 
 export const atualizarSiteSettings = createServerFn({ method: "POST" })
