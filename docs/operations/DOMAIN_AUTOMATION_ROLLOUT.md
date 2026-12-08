@@ -82,3 +82,7 @@ The real native deployer rejected the reviewed bundle with Module not found beca
 - `rmprimeimoveis.com.br`: connected in the hosting project; provider object `moved`; signed routing proof 204; reconciliation job `534615f6-48be-4364-b3b8-e9cb92b6a48e` succeeded → `active`; public catalogue returns 200.
 - `www.rmprimeimoveis.com.br`: still 403 at the hosting origin. Operator step: in the customer DNS zone replace `www` CNAME `sites.realone.com.br` with `A 185.41.148.145` (DNS only) so the hosting project finishes connecting it; the alias then activates through the same signed proof (308 to canonical).
 - For every new customer hostname: the SaaS owner also adds it in the hosting project's Domains settings (see ADR amendment).
+
+## 2026-12-08 — signed Worker bridge preparation
+
+Owner chose the optional reverse proxy to remove per-host registration after qualification. Preparation and rollout checklist: TENANT_ROUTER_WORKER.md. Existing direct paths remain live; no DNS, fallback, certificate or Worker route mutation in this delivery. Pending: Cloudflare authorization, shared secret, app publication, exact route inventory/approval and new-host pilot acceptance. The sole domain processor remains unchanged; the router does not write DNS or activate tenants.

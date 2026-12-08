@@ -269,6 +269,8 @@ export async function resolveCanonicalRedirectByHost(
 }
 
 export async function resolvePublicTenantFromRequest(): Promise<PublicTenantIdentity | null> {
+  // src/server.ts normalizes Host only after authenticated router verification.
+  // Never read an unverified X-Forwarded-Host here.
   return resolveTenantByHost(getRequestHeader("host"));
 }
 
