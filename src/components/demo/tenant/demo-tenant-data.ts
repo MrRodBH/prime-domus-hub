@@ -1,5 +1,6 @@
 // Dados fictícios da empresa demonstrativa (Imobiliária Horizonte). Nenhum registro vem de cliente real.
 import type { FunnelLead } from "@/lib/commercial-funnel";
+import type { ClienteEquipe } from "@/lib/gestao-equipe";
 import foto1 from "@/assets/demo/imovel-1.jpg.asset.json";
 import foto2 from "@/assets/demo/imovel-2.jpg.asset.json";
 import foto3 from "@/assets/demo/imovel-3.jpg.asset.json";
@@ -113,16 +114,21 @@ export const DEMO_PIXELS = [
   { titulo: "Google Analytics 4", ajuda: "ID de medição, começando com G-.", codigo: "G-DEMO000001", ativo: true },
 ] as const;
 
-export const DEMO_FOLLOW = {
-  semana: "30/11 a 06/12/2026",
-  indicadores: [
-    { titulo: "BP", valor: "64", variacao: 12 }, { titulo: "VC", valor: "27", variacao: 8 }, { titulo: "OS", valor: "11", variacao: -5 },
-    { titulo: "CCV", valor: "4", variacao: 33 }, { titulo: "OS2CCV", valor: "36,4%", variacao: 6 }, { titulo: "Clientes quentes", valor: "15", variacao: 7 }, { titulo: "TKM", valor: "R$ 1.215.000", variacao: 4 },
-  ],
-  ranking: [
-    { corretor: "Camila Prado", clientes: 24, visitas: 11, quentes: 6, ofertas: 5, conversoes: 2, ticket: 2_340_000 },
-    { corretor: "Bruno Teixeira", clientes: 21, visitas: 9, quentes: 5, ofertas: 4, conversoes: 1, ticket: 1_450_000 },
-    { corretor: "Rafael Nunes", clientes: 12, visitas: 5, quentes: 3, ofertas: 2, conversoes: 1, ticket: 1_070_000 },
-    { corretor: "Larissa Mota", clientes: 7, visitas: 2, quentes: 1, ofertas: 0, conversoes: 0, ticket: 0 },
-  ],
-} as const;
+/** Carteira fictícia para a Gestão Equipe, derivada dos leads da demonstração. */
+export function buildDemoEquipe(agora: Date): ClienteEquipe[] {
+  const dia = 86_400_000;
+  const atras = (dias: number) => new Date(agora.getTime() - dias * dia).toISOString();
+  return buildDemoLeads(agora).map((lead, i) => {
+    const imovel = DEMO_IMOVEIS[i % DEMO_IMOVEIS.length] ?? DEMO_IMOVEIS[0];
+    const semContato = lead.status === "novo";
+    const ultimo = [2, 5, 9, 12, 21, 34][i % 6] ?? 9;
+    const visitou = ["visita", "proposta", "ganho"].includes(lead.status);
+    return {
+      id: lead.id, nome: lead.nome, telefone: lead.telefone, corretor: lead.corretor_nome ?? null,
+      etapa: (DEMO_ETAPA[lead.status] ?? "Novo") as ClienteEquipe["etapa"], criadoEm: lead.created_at,
+      atendimentos: semContato ? [] : [atras(ultimo), atras(ultimo + 6)],
+      visitas: visitou ? [atras(ultimo + 1), ...(i % 3 === 0 ? [atras(ultimo + 15)] : [])] : [],
+      imovel: { titulo: imovel.titulo, slug: imovel.id }, valor: imovel.preco, proximaAcao: lead.proximaAcao ? atras(-(1 + (i % 5))) : null,
+    };
+  });
+}

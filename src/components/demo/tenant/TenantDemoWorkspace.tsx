@@ -5,20 +5,32 @@ import { toast } from "sonner";
 import { OperationalDashboardView } from "@/components/dashboard/OperationalDashboard";
 import { CONTEXTO_DEMONSTRACAO } from "@/components/demo/demo-data";
 import { Button } from "@/components/ui/button";
-import { PAINEL_MENU, PainelFrame, PainelMarca, painelNavItemClass, type PainelMenuItem } from "@/components/workspace/PainelFrame";
+import { PAINEL_SUBS, PainelFrame, PainelMarca, painelLocal, painelNavItemClass, painelNavSubItemClass, type PainelSub } from "@/components/workspace/PainelFrame";
+import { PainelAvisos } from "@/components/workspace/PainelAvisos";
+import { GestaoEquipeView } from "@/components/gestao-equipe/GestaoEquipeView";
+import { PrimeirosPassosView } from "@/components/painel-config/PrimeirosPassosView";
+import { FaqPainel } from "@/components/painel-ajuda/FaqPainel";
+import { SuporteForm } from "@/components/painel-ajuda/SuporteForm";
+import { PainelLayout } from "@/components/painel-rm/PainelLayout";
+import { resumirPrimeirosPassos } from "@/lib/onboarding";
 import { summarizeOperational } from "@/lib/operational-dashboard";
 import { DemoHelp } from "./DemoHelp";
-import { DemoBlog, DemoCampanhas, DemoCrm, DemoFollow, DemoImoveis, DemoLandingPages, DemoMarketing, DemoSite, DemoTaxas, DemoUsuarios } from "./DemoModules";
-import { DEMO_IMOVEIS, DEMO_USUARIO, buildDemoLeads } from "./demo-tenant-data";
+import { DemoBlog, DemoCampanhas, DemoCrm, DemoImoveis, DemoIndisponivel, DemoLandingPages, DemoMarketing, DemoSite, DemoTaxas, DemoUsuarios } from "./DemoModules";
+import { DEMO_IMOVEIS, DEMO_USUARIO, buildDemoEquipe, buildDemoLeads } from "./demo-tenant-data";
 
-export type DemoModulo = PainelMenuItem["sub"];
-export const DEMO_MODULOS: readonly string[] = PAINEL_MENU.map((i) => i.sub);
+export type DemoModulo = PainelSub;
+export const DEMO_MODULOS: readonly string[] = PAINEL_SUBS;
+// Na demonstração a empresa fictícia já concluiu os primeiros passos e tem imóveis: o sininho não tem pendências.
+const DEMO_PASSOS = resumirPrimeirosPassos({ dominio: "concluido", equipe: "concluido", site: "concluido", imoveis: DEMO_IMOVEIS.length });
 
 export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
   const navigate = useNavigate();
   const leads = useMemo(() => buildDemoLeads(new Date()), []);
   const resumo = useMemo(() => summarizeOperational(leads), [leads]);
-  const atual = PAINEL_MENU.find((i) => i.sub === modulo) ?? PAINEL_MENU[0];
+  const agora = useMemo(() => new Date(), []);
+  const equipe = useMemo(() => buildDemoEquipe(agora), [agora]);
+  const local = painelLocal(modulo);
+  const titulo = local.filho && local.filho.sub !== local.item.sub ? `${local.item.rotulo} › ${local.filho.rotulo}` : local.item.rotulo;
   const empresa = CONTEXTO_DEMONSTRACAO.tenant.nome;
   const bloquear = () =>
     toast("Na demonstração os dados são fictícios e não podem ser alterados.", {
@@ -39,11 +51,18 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
       <PainelFrame
         shell="tenant-demo"
         marca={<PainelMarca logo={null} nome={empresa} />}
+        ativo={modulo}
         renderItem={(item, fechar) => (
-          <Link key={item.rotulo} to="/demonstracao" search={item.sub ? { modulo: item.sub } : {}} onClick={fechar} aria-current={atual === item ? "page" : undefined} className={painelNavItemClass(atual === item)}>
+          <Link key={item.rotulo} to="/demonstracao" search={item.sub ? { modulo: item.sub } : {}} onClick={fechar} aria-current={local.item === item && !local.filho ? "page" : undefined} className={painelNavItemClass(local.item === item)}>
             <item.icone className="h-4 w-4" /> {item.rotulo}
           </Link>
         )}
+        renderFilho={(filho, fechar) => (
+          <Link key={filho.rotulo} to="/demonstracao" search={{ modulo: filho.sub }} onClick={fechar} aria-current={local.filho === filho ? "page" : undefined} className={painelNavSubItemClass(local.filho === filho)}>
+            {filho.rotulo}
+          </Link>
+        )}
+        avisos={<PainelAvisos avisos={DEMO_PASSOS.avisos} renderAviso={(_aviso, conteudo) => <button type="button" className="block w-full" onClick={bloquear}>{conteudo}</button>} />}
         rodape={rodape}
         rodapeMobile={rodape}
         faixa={
@@ -52,9 +71,9 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
             <Button asChild size="sm" variant="secondary"><Link to="/planos">Escolher plano</Link></Button>
           </div>
         }
-        titulo={atual.rotulo}
-        subtitulo={atual.sub === "" ? `Olá, ${DEMO_USUARIO.nome}. Visão geral da operação como administrador.` : null}
-        acoes={atual.sub === "" ? <Button variant="outline" onClick={bloquear}>Ver o site</Button> : null}
+        titulo={titulo}
+        subtitulo={modulo === "" ? `Olá, ${DEMO_USUARIO.nome}. Visão geral da operação como administrador.` : null}
+        acoes={modulo === "" ? <Button variant="outline" onClick={bloquear}>Ver o site</Button> : null}
       >
         <div className="pb-20">
           {modulo === "" ? <OperationalDashboardView resumo={resumo} imoveisAtivos={DEMO_IMOVEIS.filter((i) => i.status === "Disponível").length} /> : null}
@@ -66,7 +85,22 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
           {modulo === "/site" ? <DemoSite bloquear={bloquear} /> : null}
           {modulo === "/taxas" ? <DemoTaxas bloquear={bloquear} /> : null}
           {modulo === "/marketing" ? <DemoMarketing bloquear={bloquear} /> : null}
-          {modulo === "/follow-crs" ? <DemoFollow bloquear={bloquear} /> : null}
+          {modulo === "/gestao-equipe" ? (
+            <PainelLayout descricao="Desempenho da equipe calculado a partir dos clientes, atendimentos e visitas do CRM.">
+              <GestaoEquipeView clientes={equipe} verEquipe siteUrl={null} agora={agora} />
+            </PainelLayout>
+          ) : null}
+          {modulo === "/perfis" ? <DemoIndisponivel titulo="Perfis de acesso" texto="Defina o que cada perfil pode ver e fazer em cada módulo e escolha o perfil de cada pessoa da equipe." bloquear={bloquear} /> : null}
+          {modulo === "/configuracoes" ? (
+            <PrimeirosPassosView
+              empresa={empresa} passos={DEMO_PASSOS.passos} completo={DEMO_PASSOS.completo} semImoveis={false}
+              renderAcao={() => <Button variant="outline" onClick={bloquear}>Revisar</Button>}
+              acaoImovel={null}
+            />
+          ) : null}
+          {modulo === "/domains" ? <DemoIndisponivel titulo="Domínio da imobiliária" texto="Informe o endereço do seu site, publique os registros indicados no provedor do domínio e acompanhe a conexão e o certificado de segurança." bloquear={bloquear} /> : null}
+          {modulo === "/faq" ? <FaqPainel ajuda={<Button asChild variant="outline"><Link to="/demonstracao" search={{ modulo: "/suporte" }}>Falar com o suporte</Link></Button>} /> : null}
+          {modulo === "/suporte" ? <SuporteForm enviando={false} enviado={false} onEnviar={bloquear} /> : null}
           {modulo === "/memberships" ? <DemoUsuarios bloquear={bloquear} /> : null}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-5">
             <p className="text-sm text-muted-foreground">Gostou do que viu? Todos os recursos acima estão incluídos em todos os planos.</p>

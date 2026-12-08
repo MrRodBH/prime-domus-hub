@@ -307,7 +307,7 @@ export function LandingPagesPage() {
               </p>
             </div>
             <div>
-              <Label>Identidade RM Prime</Label>
+              <Label>Identidade visual</Label>
               <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                 <span className="h-6 w-6 rounded border border-border bg-primary" aria-hidden="true" />
                 <span className="h-6 w-6 rounded border border-border bg-sidebar-primary" aria-hidden="true" />

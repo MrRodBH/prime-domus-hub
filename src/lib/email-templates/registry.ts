@@ -21,10 +21,12 @@ import { template as novoLeadTemplate } from './novo-lead'
 import { template as definirSenhaTemplate } from './definir-senha'
 import { template as senhaAlteradaTemplate } from './senha-alterada'
 import { template as boasVindasContratacaoTemplate } from './boas-vindas-contratacao'
+import { template as chamadoSuporteTemplate } from './chamado-suporte'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'novo-lead': novoLeadTemplate,
   'definir-senha': definirSenhaTemplate,
   'senha-alterada': senhaAlteradaTemplate,
   'boas-vindas-contratacao': boasVindasContratacaoTemplate,
+  'chamado-suporte': chamadoSuporteTemplate,
 }

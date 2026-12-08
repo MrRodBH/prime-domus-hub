@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { simularFinanciamento } from "@/lib/rm-financiamento/financiamento";
-import { DEMO_CAMPANHAS, DEMO_EQUIPE, DEMO_ETAPA, DEMO_FOLLOW, DEMO_IMOVEIS, DEMO_LANDING_PAGES, DEMO_MCMV, DEMO_PIXELS, DEMO_POSTS, DEMO_SITE, DEMO_TAXAS, type DemoLead } from "./demo-tenant-data";
+import { DEMO_CAMPANHAS, DEMO_EQUIPE, DEMO_ETAPA, DEMO_IMOVEIS, DEMO_LANDING_PAGES, DEMO_MCMV, DEMO_PIXELS, DEMO_POSTS, DEMO_SITE, DEMO_TAXAS, type DemoLead } from "./demo-tenant-data";
 
 type Acao = { bloquear: () => void };
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -322,54 +322,14 @@ export function DemoMarketing({ bloquear }: Acao) {
   );
 }
 
-export function DemoFollow({ bloquear }: Acao) {
+/** Telas do painel sem réplica na demonstração: explica o recurso e convida a escolher um plano. */
+export function DemoIndisponivel({ titulo, texto, bloquear }: Acao & { titulo: string; texto: string }) {
   return (
-    <PainelLayout descricao="Gestão à vista da performance semanal dos corretores, a partir da planilha recebida.">
-      <div className="space-y-6">
-        <Card>
-          <CardHeader><CardTitle className="text-base">Enviar planilha da semana</CardTitle><CardDescription>Semana exibida: {DEMO_FOLLOW.semana}</CardDescription></CardHeader>
-          <CardContent><Button variant="outline" onClick={bloquear}><Upload className="mr-2 h-4 w-4" />Selecionar planilha</Button></CardContent>
-        </Card>
-        <div className="flex flex-wrap gap-3">
-          {DEMO_FOLLOW.indicadores.map((k) => (
-            <Card key={k.titulo} className="min-w-fit flex-1">
-              <CardContent className="p-2.5">
-                <p className="flex items-baseline gap-0.5 whitespace-nowrap"><span className="text-sm font-bold uppercase text-primary">{k.titulo}</span><span className="text-sm font-bold">=</span><span className="text-xs font-bold leading-none">{k.valor}</span></p>
-                <p className={`mt-1 text-[11px] font-medium ${k.variacao >= 0 ? "text-success" : "text-destructive"}`}>{k.variacao >= 0 ? "▲" : "▼"} {Math.abs(k.variacao)}% vs. semana anterior</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        <div className="grid gap-6 xl:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Clientes e visitas por corretor</CardTitle></CardHeader>
-            <CardContent className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={[...DEMO_FOLLOW.ranking]} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                  <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="corretor" axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                  <Tooltip contentStyle={{ border: "1px solid var(--border)", borderRadius: 6, background: "var(--popover)", fontSize: 12 }} />
-                  <Bar dataKey="clientes" name="Clientes" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="visitas" name="Visitas" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader><CardTitle className="text-base">Ranking dos corretores</CardTitle></CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="text-left text-xs text-muted-foreground"><tr>{["Corretor", "Clientes", "Visitas", "Quentes", "Ofertas", "Conversões", "Ticket total"].map((c) => <th key={c} className="py-2 pr-3">{c}</th>)}</tr></thead>
-                <tbody className="divide-y divide-border">
-                  {DEMO_FOLLOW.ranking.map((r) => <tr key={r.corretor}><td className="py-2 pr-3 font-medium">{r.corretor}</td><td className="py-2 pr-3">{r.clientes}</td><td className="py-2 pr-3">{r.visitas}</td><td className="py-2 pr-3">{r.quentes}</td><td className="py-2 pr-3">{r.ofertas}</td><td className="py-2 pr-3">{r.conversoes}</td><td className="py-2 pr-3">{moeda.format(r.ticket)}</td></tr>)}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </PainelLayout>
+    <Card className="mx-auto max-w-2xl"><CardContent className="space-y-3 p-8 text-center">
+      <h2 className="font-heading text-lg font-semibold">{titulo}</h2>
+      <p className="text-sm text-muted-foreground">{texto}</p>
+      <Button variant="outline" onClick={bloquear}>Usar com a minha imobiliária</Button>
+    </CardContent></Card>
   );
 }
 

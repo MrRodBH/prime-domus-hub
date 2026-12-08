@@ -7286,6 +7286,39 @@ export type Database = {
           },
         ]
       }
+      tenant_onboarding_state: {
+        Row: {
+          created_at: string
+          team_reviewed_at: string | null
+          team_reviewed_by: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          team_reviewed_at?: string | null
+          team_reviewed_by?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          team_reviewed_at?: string | null
+          team_reviewed_by?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_onboarding_state_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_portal_exports: {
         Row: {
           connector_id: string

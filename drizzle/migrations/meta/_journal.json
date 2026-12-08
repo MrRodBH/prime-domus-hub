@@ -113,6 +113,13 @@
       "when": 1796740301778,
       "tag": "0015_website_templates_palettes_validator",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796758652524,
+      "tag": "0016_tenant_onboarding_state",
+      "breakpoints": true
     }
   ]
 }

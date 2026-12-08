@@ -84,11 +84,14 @@ import { Route as AuthenticatedTenantSlugAdminCidadesRouteImport } from './route
 import { Route as AuthenticatedTenantSlugAdminCmsAuditoriaRouteImport } from './routes/_authenticated.$tenantSlug.admin.cms-auditoria'
 import { Route as AuthenticatedTenantSlugAdminCmsInventarioRouteImport } from './routes/_authenticated.$tenantSlug.admin.cms-inventario'
 import { Route as AuthenticatedTenantSlugAdminCmsTransferenciaRouteImport } from './routes/_authenticated.$tenantSlug.admin.cms-transferencia'
+import { Route as AuthenticatedTenantSlugAdminConfiguracoesRouteImport } from './routes/_authenticated.$tenantSlug.admin.configuracoes'
 import { Route as AuthenticatedTenantSlugAdminCorretoresRouteImport } from './routes/_authenticated.$tenantSlug.admin.corretores'
 import { Route as AuthenticatedTenantSlugAdminCrmOperacoesRouteImport } from './routes/_authenticated.$tenantSlug.admin.crm-operacoes'
 import { Route as AuthenticatedTenantSlugAdminDomainsRouteImport } from './routes/_authenticated.$tenantSlug.admin.domains'
 import { Route as AuthenticatedTenantSlugAdminEquipesRouteImport } from './routes/_authenticated.$tenantSlug.admin.equipes'
+import { Route as AuthenticatedTenantSlugAdminFaqRouteImport } from './routes/_authenticated.$tenantSlug.admin.faq'
 import { Route as AuthenticatedTenantSlugAdminFollowCrsRouteImport } from './routes/_authenticated.$tenantSlug.admin.follow-crs'
+import { Route as AuthenticatedTenantSlugAdminGestaoEquipeRouteImport } from './routes/_authenticated.$tenantSlug.admin.gestao-equipe'
 import { Route as AuthenticatedTenantSlugAdminLandingPagesRouteImport } from './routes/_authenticated.$tenantSlug.admin.landing-pages'
 import { Route as AuthenticatedTenantSlugAdminLeadsRouteImport } from './routes/_authenticated.$tenantSlug.admin.leads'
 import { Route as AuthenticatedTenantSlugAdminLeadsWorkspaceRouteImport } from './routes/_authenticated.$tenantSlug.admin.leads-workspace'
@@ -101,6 +104,7 @@ import { Route as AuthenticatedTenantSlugAdminPerfisRouteImport } from './routes
 import { Route as AuthenticatedTenantSlugAdminPipelineRouteImport } from './routes/_authenticated.$tenantSlug.admin.pipeline'
 import { Route as AuthenticatedTenantSlugAdminPortaisRouteImport } from './routes/_authenticated.$tenantSlug.admin.portais'
 import { Route as AuthenticatedTenantSlugAdminSiteRouteImport } from './routes/_authenticated.$tenantSlug.admin.site'
+import { Route as AuthenticatedTenantSlugAdminSuporteRouteImport } from './routes/_authenticated.$tenantSlug.admin.suporte'
 import { Route as AuthenticatedTenantSlugAdminTaxasRouteImport } from './routes/_authenticated.$tenantSlug.admin.taxas'
 import { Route as AuthenticatedTenantSlugAdminTrackingRouteImport } from './routes/_authenticated.$tenantSlug.admin.tracking'
 import { Route as AuthenticatedAdminBlogIndexRouteImport } from './routes/_authenticated.admin.blog.index'
@@ -554,6 +558,12 @@ const AuthenticatedTenantSlugAdminCmsTransferenciaRoute =
     path: '/cms-transferencia',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
+const AuthenticatedTenantSlugAdminConfiguracoesRoute =
+  AuthenticatedTenantSlugAdminConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
 const AuthenticatedTenantSlugAdminCorretoresRoute =
   AuthenticatedTenantSlugAdminCorretoresRouteImport.update({
     id: '/corretores',
@@ -578,10 +588,22 @@ const AuthenticatedTenantSlugAdminEquipesRoute =
     path: '/equipes',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
+const AuthenticatedTenantSlugAdminFaqRoute =
+  AuthenticatedTenantSlugAdminFaqRouteImport.update({
+    id: '/faq',
+    path: '/faq',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
 const AuthenticatedTenantSlugAdminFollowCrsRoute =
   AuthenticatedTenantSlugAdminFollowCrsRouteImport.update({
     id: '/follow-crs',
     path: '/follow-crs',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
+const AuthenticatedTenantSlugAdminGestaoEquipeRoute =
+  AuthenticatedTenantSlugAdminGestaoEquipeRouteImport.update({
+    id: '/gestao-equipe',
+    path: '/gestao-equipe',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
 const AuthenticatedTenantSlugAdminLandingPagesRoute =
@@ -654,6 +676,12 @@ const AuthenticatedTenantSlugAdminSiteRoute =
   AuthenticatedTenantSlugAdminSiteRouteImport.update({
     id: '/site',
     path: '/site',
+    getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
+  } as any)
+const AuthenticatedTenantSlugAdminSuporteRoute =
+  AuthenticatedTenantSlugAdminSuporteRouteImport.update({
+    id: '/suporte',
+    path: '/suporte',
     getParentRoute: () => AuthenticatedTenantSlugAdminRoute,
   } as any)
 const AuthenticatedTenantSlugAdminTaxasRoute =
@@ -974,11 +1002,14 @@ export interface FileRoutesByFullPath {
   '/$tenantSlug/admin/cms-auditoria': typeof AuthenticatedTenantSlugAdminCmsAuditoriaRoute
   '/$tenantSlug/admin/cms-inventario': typeof AuthenticatedTenantSlugAdminCmsInventarioRoute
   '/$tenantSlug/admin/cms-transferencia': typeof AuthenticatedTenantSlugAdminCmsTransferenciaRoute
+  '/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
   '/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
+  '/$tenantSlug/admin/gestao-equipe': typeof AuthenticatedTenantSlugAdminGestaoEquipeRoute
   '/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -991,6 +1022,7 @@ export interface FileRoutesByFullPath {
   '/$tenantSlug/admin/pipeline': typeof AuthenticatedTenantSlugAdminPipelineRoute
   '/$tenantSlug/admin/portais': typeof AuthenticatedTenantSlugAdminPortaisRoute
   '/$tenantSlug/admin/site': typeof AuthenticatedTenantSlugAdminSiteRoute
+  '/$tenantSlug/admin/suporte': typeof AuthenticatedTenantSlugAdminSuporteRoute
   '/$tenantSlug/admin/taxas': typeof AuthenticatedTenantSlugAdminTaxasRoute
   '/$tenantSlug/admin/tracking': typeof AuthenticatedTenantSlugAdminTrackingRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -1103,11 +1135,14 @@ export interface FileRoutesByTo {
   '/$tenantSlug/admin/cms-auditoria': typeof AuthenticatedTenantSlugAdminCmsAuditoriaRoute
   '/$tenantSlug/admin/cms-inventario': typeof AuthenticatedTenantSlugAdminCmsInventarioRoute
   '/$tenantSlug/admin/cms-transferencia': typeof AuthenticatedTenantSlugAdminCmsTransferenciaRoute
+  '/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
   '/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
+  '/$tenantSlug/admin/gestao-equipe': typeof AuthenticatedTenantSlugAdminGestaoEquipeRoute
   '/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -1120,6 +1155,7 @@ export interface FileRoutesByTo {
   '/$tenantSlug/admin/pipeline': typeof AuthenticatedTenantSlugAdminPipelineRoute
   '/$tenantSlug/admin/portais': typeof AuthenticatedTenantSlugAdminPortaisRoute
   '/$tenantSlug/admin/site': typeof AuthenticatedTenantSlugAdminSiteRoute
+  '/$tenantSlug/admin/suporte': typeof AuthenticatedTenantSlugAdminSuporteRoute
   '/$tenantSlug/admin/taxas': typeof AuthenticatedTenantSlugAdminTaxasRoute
   '/$tenantSlug/admin/tracking': typeof AuthenticatedTenantSlugAdminTrackingRoute
   '/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -1239,11 +1275,14 @@ export interface FileRoutesById {
   '/_authenticated/$tenantSlug/admin/cms-auditoria': typeof AuthenticatedTenantSlugAdminCmsAuditoriaRoute
   '/_authenticated/$tenantSlug/admin/cms-inventario': typeof AuthenticatedTenantSlugAdminCmsInventarioRoute
   '/_authenticated/$tenantSlug/admin/cms-transferencia': typeof AuthenticatedTenantSlugAdminCmsTransferenciaRoute
+  '/_authenticated/$tenantSlug/admin/configuracoes': typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   '/_authenticated/$tenantSlug/admin/corretores': typeof AuthenticatedTenantSlugAdminCorretoresRoute
   '/_authenticated/$tenantSlug/admin/crm-operacoes': typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   '/_authenticated/$tenantSlug/admin/domains': typeof AuthenticatedTenantSlugAdminDomainsRoute
   '/_authenticated/$tenantSlug/admin/equipes': typeof AuthenticatedTenantSlugAdminEquipesRoute
+  '/_authenticated/$tenantSlug/admin/faq': typeof AuthenticatedTenantSlugAdminFaqRoute
   '/_authenticated/$tenantSlug/admin/follow-crs': typeof AuthenticatedTenantSlugAdminFollowCrsRoute
+  '/_authenticated/$tenantSlug/admin/gestao-equipe': typeof AuthenticatedTenantSlugAdminGestaoEquipeRoute
   '/_authenticated/$tenantSlug/admin/landing-pages': typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   '/_authenticated/$tenantSlug/admin/leads': typeof AuthenticatedTenantSlugAdminLeadsRoute
   '/_authenticated/$tenantSlug/admin/leads-workspace': typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -1256,6 +1295,7 @@ export interface FileRoutesById {
   '/_authenticated/$tenantSlug/admin/pipeline': typeof AuthenticatedTenantSlugAdminPipelineRoute
   '/_authenticated/$tenantSlug/admin/portais': typeof AuthenticatedTenantSlugAdminPortaisRoute
   '/_authenticated/$tenantSlug/admin/site': typeof AuthenticatedTenantSlugAdminSiteRoute
+  '/_authenticated/$tenantSlug/admin/suporte': typeof AuthenticatedTenantSlugAdminSuporteRoute
   '/_authenticated/$tenantSlug/admin/taxas': typeof AuthenticatedTenantSlugAdminTaxasRoute
   '/_authenticated/$tenantSlug/admin/tracking': typeof AuthenticatedTenantSlugAdminTrackingRoute
   '/_authenticated/admin/blog/$id': typeof AuthenticatedAdminBlogIdRoute
@@ -1375,11 +1415,14 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/cms-auditoria'
     | '/$tenantSlug/admin/cms-inventario'
     | '/$tenantSlug/admin/cms-transferencia'
+    | '/$tenantSlug/admin/configuracoes'
     | '/$tenantSlug/admin/corretores'
     | '/$tenantSlug/admin/crm-operacoes'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
+    | '/$tenantSlug/admin/faq'
     | '/$tenantSlug/admin/follow-crs'
+    | '/$tenantSlug/admin/gestao-equipe'
     | '/$tenantSlug/admin/landing-pages'
     | '/$tenantSlug/admin/leads'
     | '/$tenantSlug/admin/leads-workspace'
@@ -1392,6 +1435,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/pipeline'
     | '/$tenantSlug/admin/portais'
     | '/$tenantSlug/admin/site'
+    | '/$tenantSlug/admin/suporte'
     | '/$tenantSlug/admin/taxas'
     | '/$tenantSlug/admin/tracking'
     | '/admin/blog/$id'
@@ -1504,11 +1548,14 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/cms-auditoria'
     | '/$tenantSlug/admin/cms-inventario'
     | '/$tenantSlug/admin/cms-transferencia'
+    | '/$tenantSlug/admin/configuracoes'
     | '/$tenantSlug/admin/corretores'
     | '/$tenantSlug/admin/crm-operacoes'
     | '/$tenantSlug/admin/domains'
     | '/$tenantSlug/admin/equipes'
+    | '/$tenantSlug/admin/faq'
     | '/$tenantSlug/admin/follow-crs'
+    | '/$tenantSlug/admin/gestao-equipe'
     | '/$tenantSlug/admin/landing-pages'
     | '/$tenantSlug/admin/leads'
     | '/$tenantSlug/admin/leads-workspace'
@@ -1521,6 +1568,7 @@ export interface FileRouteTypes {
     | '/$tenantSlug/admin/pipeline'
     | '/$tenantSlug/admin/portais'
     | '/$tenantSlug/admin/site'
+    | '/$tenantSlug/admin/suporte'
     | '/$tenantSlug/admin/taxas'
     | '/$tenantSlug/admin/tracking'
     | '/admin/blog/$id'
@@ -1639,11 +1687,14 @@ export interface FileRouteTypes {
     | '/_authenticated/$tenantSlug/admin/cms-auditoria'
     | '/_authenticated/$tenantSlug/admin/cms-inventario'
     | '/_authenticated/$tenantSlug/admin/cms-transferencia'
+    | '/_authenticated/$tenantSlug/admin/configuracoes'
     | '/_authenticated/$tenantSlug/admin/corretores'
     | '/_authenticated/$tenantSlug/admin/crm-operacoes'
     | '/_authenticated/$tenantSlug/admin/domains'
     | '/_authenticated/$tenantSlug/admin/equipes'
+    | '/_authenticated/$tenantSlug/admin/faq'
     | '/_authenticated/$tenantSlug/admin/follow-crs'
+    | '/_authenticated/$tenantSlug/admin/gestao-equipe'
     | '/_authenticated/$tenantSlug/admin/landing-pages'
     | '/_authenticated/$tenantSlug/admin/leads'
     | '/_authenticated/$tenantSlug/admin/leads-workspace'
@@ -1656,6 +1707,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$tenantSlug/admin/pipeline'
     | '/_authenticated/$tenantSlug/admin/portais'
     | '/_authenticated/$tenantSlug/admin/site'
+    | '/_authenticated/$tenantSlug/admin/suporte'
     | '/_authenticated/$tenantSlug/admin/taxas'
     | '/_authenticated/$tenantSlug/admin/tracking'
     | '/_authenticated/admin/blog/$id'
@@ -2271,6 +2323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminCmsTransferenciaRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
+    '/_authenticated/$tenantSlug/admin/configuracoes': {
+      id: '/_authenticated/$tenantSlug/admin/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/$tenantSlug/admin/configuracoes'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
     '/_authenticated/$tenantSlug/admin/corretores': {
       id: '/_authenticated/$tenantSlug/admin/corretores'
       path: '/corretores'
@@ -2299,11 +2358,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminEquipesRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
+    '/_authenticated/$tenantSlug/admin/faq': {
+      id: '/_authenticated/$tenantSlug/admin/faq'
+      path: '/faq'
+      fullPath: '/$tenantSlug/admin/faq'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminFaqRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
     '/_authenticated/$tenantSlug/admin/follow-crs': {
       id: '/_authenticated/$tenantSlug/admin/follow-crs'
       path: '/follow-crs'
       fullPath: '/$tenantSlug/admin/follow-crs'
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminFollowCrsRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
+    '/_authenticated/$tenantSlug/admin/gestao-equipe': {
+      id: '/_authenticated/$tenantSlug/admin/gestao-equipe'
+      path: '/gestao-equipe'
+      fullPath: '/$tenantSlug/admin/gestao-equipe'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminGestaoEquipeRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
     '/_authenticated/$tenantSlug/admin/landing-pages': {
@@ -2388,6 +2461,13 @@ declare module '@tanstack/react-router' {
       path: '/site'
       fullPath: '/$tenantSlug/admin/site'
       preLoaderRoute: typeof AuthenticatedTenantSlugAdminSiteRouteImport
+      parentRoute: typeof AuthenticatedTenantSlugAdminRoute
+    }
+    '/_authenticated/$tenantSlug/admin/suporte': {
+      id: '/_authenticated/$tenantSlug/admin/suporte'
+      path: '/suporte'
+      fullPath: '/$tenantSlug/admin/suporte'
+      preLoaderRoute: typeof AuthenticatedTenantSlugAdminSuporteRouteImport
       parentRoute: typeof AuthenticatedTenantSlugAdminRoute
     }
     '/_authenticated/$tenantSlug/admin/taxas': {
@@ -2834,11 +2914,14 @@ interface AuthenticatedTenantSlugAdminRouteChildren {
   AuthenticatedTenantSlugAdminCmsAuditoriaRoute: typeof AuthenticatedTenantSlugAdminCmsAuditoriaRoute
   AuthenticatedTenantSlugAdminCmsInventarioRoute: typeof AuthenticatedTenantSlugAdminCmsInventarioRoute
   AuthenticatedTenantSlugAdminCmsTransferenciaRoute: typeof AuthenticatedTenantSlugAdminCmsTransferenciaRoute
+  AuthenticatedTenantSlugAdminConfiguracoesRoute: typeof AuthenticatedTenantSlugAdminConfiguracoesRoute
   AuthenticatedTenantSlugAdminCorretoresRoute: typeof AuthenticatedTenantSlugAdminCorretoresRoute
   AuthenticatedTenantSlugAdminCrmOperacoesRoute: typeof AuthenticatedTenantSlugAdminCrmOperacoesRoute
   AuthenticatedTenantSlugAdminDomainsRoute: typeof AuthenticatedTenantSlugAdminDomainsRoute
   AuthenticatedTenantSlugAdminEquipesRoute: typeof AuthenticatedTenantSlugAdminEquipesRoute
+  AuthenticatedTenantSlugAdminFaqRoute: typeof AuthenticatedTenantSlugAdminFaqRoute
   AuthenticatedTenantSlugAdminFollowCrsRoute: typeof AuthenticatedTenantSlugAdminFollowCrsRoute
+  AuthenticatedTenantSlugAdminGestaoEquipeRoute: typeof AuthenticatedTenantSlugAdminGestaoEquipeRoute
   AuthenticatedTenantSlugAdminLandingPagesRoute: typeof AuthenticatedTenantSlugAdminLandingPagesRoute
   AuthenticatedTenantSlugAdminLeadsRoute: typeof AuthenticatedTenantSlugAdminLeadsRoute
   AuthenticatedTenantSlugAdminLeadsWorkspaceRoute: typeof AuthenticatedTenantSlugAdminLeadsWorkspaceRoute
@@ -2851,6 +2934,7 @@ interface AuthenticatedTenantSlugAdminRouteChildren {
   AuthenticatedTenantSlugAdminPipelineRoute: typeof AuthenticatedTenantSlugAdminPipelineRoute
   AuthenticatedTenantSlugAdminPortaisRoute: typeof AuthenticatedTenantSlugAdminPortaisRoute
   AuthenticatedTenantSlugAdminSiteRoute: typeof AuthenticatedTenantSlugAdminSiteRoute
+  AuthenticatedTenantSlugAdminSuporteRoute: typeof AuthenticatedTenantSlugAdminSuporteRoute
   AuthenticatedTenantSlugAdminTaxasRoute: typeof AuthenticatedTenantSlugAdminTaxasRoute
   AuthenticatedTenantSlugAdminTrackingRoute: typeof AuthenticatedTenantSlugAdminTrackingRoute
   AuthenticatedTenantSlugAdminIndexRoute: typeof AuthenticatedTenantSlugAdminIndexRoute
@@ -2884,6 +2968,8 @@ const AuthenticatedTenantSlugAdminRouteChildren: AuthenticatedTenantSlugAdminRou
       AuthenticatedTenantSlugAdminCmsInventarioRoute,
     AuthenticatedTenantSlugAdminCmsTransferenciaRoute:
       AuthenticatedTenantSlugAdminCmsTransferenciaRoute,
+    AuthenticatedTenantSlugAdminConfiguracoesRoute:
+      AuthenticatedTenantSlugAdminConfiguracoesRoute,
     AuthenticatedTenantSlugAdminCorretoresRoute:
       AuthenticatedTenantSlugAdminCorretoresRoute,
     AuthenticatedTenantSlugAdminCrmOperacoesRoute:
@@ -2892,8 +2978,11 @@ const AuthenticatedTenantSlugAdminRouteChildren: AuthenticatedTenantSlugAdminRou
       AuthenticatedTenantSlugAdminDomainsRoute,
     AuthenticatedTenantSlugAdminEquipesRoute:
       AuthenticatedTenantSlugAdminEquipesRoute,
+    AuthenticatedTenantSlugAdminFaqRoute: AuthenticatedTenantSlugAdminFaqRoute,
     AuthenticatedTenantSlugAdminFollowCrsRoute:
       AuthenticatedTenantSlugAdminFollowCrsRoute,
+    AuthenticatedTenantSlugAdminGestaoEquipeRoute:
+      AuthenticatedTenantSlugAdminGestaoEquipeRoute,
     AuthenticatedTenantSlugAdminLandingPagesRoute:
       AuthenticatedTenantSlugAdminLandingPagesRoute,
     AuthenticatedTenantSlugAdminLeadsRoute:
@@ -2918,6 +3007,8 @@ const AuthenticatedTenantSlugAdminRouteChildren: AuthenticatedTenantSlugAdminRou
       AuthenticatedTenantSlugAdminPortaisRoute,
     AuthenticatedTenantSlugAdminSiteRoute:
       AuthenticatedTenantSlugAdminSiteRoute,
+    AuthenticatedTenantSlugAdminSuporteRoute:
+      AuthenticatedTenantSlugAdminSuporteRoute,
     AuthenticatedTenantSlugAdminTaxasRoute:
       AuthenticatedTenantSlugAdminTaxasRoute,
     AuthenticatedTenantSlugAdminTrackingRoute:
