@@ -39,3 +39,13 @@ Fonte: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for
 Estado desta entrega: preparação com testes controlados; nenhuma rota Cloudflare ou DNS de produção alterado. Não anunciar operação automática concluída antes da aceitação real.
 
 Validação local: 22 verificações de ponte (três hosts, assinatura, adulteração, origem fixa, corpo e redirecionamentos), suítes connection-execution e supabase-automation e regressão completa Round56 passaram. Tela /auth retorna 200 e abre sem erros no navegador. Os testes controlados não substituem a homologação pública do hostname piloto.
+
+## 2026-12-08 — publicação isolada autorizada
+
+Continuidade consultada: AGENTS.md, ADR de automação, rollout, análise DOMAIN_CONNECTION_EXECUTION_SAFETY.md e commit 39443cf6. A autorização atual permite publicar a ponte; não elimina as condições de segredo compartilhado, publicação do aplicativo e homologação antes da mudança global.
+
+- Conexão SaaS Cloudflare API: acesso confirmado. Inventário da zona realone.com.br contém somente `realone.com.br/*` e `*.realone.com.br/*`, ambas sem Worker. Preservadas integralmente.
+- Publicado `realone-tenant-router` via API (HTTP 200), deployment `f2d5907fa9fc4bdb89ee5bdcc6ad42b4`, origem fixa `https://prime-domus-hub.lovable.app`, compatibility date 2026-12-08. Nenhuma rota atribuída, DNS/fallback/certificado alterado ou segredo incluído no arquivo de upload.
+- `TENANT_ROUTER_ORIGIN` salvo no Real One. Testes da ponte: 22 asserções aprovadas novamente.
+- Segredo compartilhado exige formulário seguro com geração e cópia pelo proprietário para Cloudflare → Workers & Pages → realone-tenant-router → Settings → Variables and Secrets → Add → Secret → `TENANT_ROUTER_SECRET`. Nunca gerar por comando, imprimir ou gravar o valor em arquivo. A ferramenta de geração interna não permite a cópia externa necessária.
+- Próximo bloqueio: proprietário concluir o mesmo segredo nos dois ambientes. Depois publicar o Real One, qualificar hostname piloto não registrado na hospedagem e confirmar impacto da rota global `*/*`. Não anunciar conexão automática concluída nesta etapa. Uso Workers acima da franquia pode gerar cobrança; nenhuma assinatura paga foi ativada.
