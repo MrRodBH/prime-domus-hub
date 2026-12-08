@@ -18,7 +18,7 @@ export const Route = createFileRoute("/p/$slug")({
   head: ({ loaderData }) => {
     const page = loaderData?.page;
     const seo = page?.seo;
-    const title = seo?.meta_title || page?.titulo || "RM Prime Imóveis";
+    const title = seo?.meta_title || page?.titulo || "Página";
     const desc = seo?.meta_description || page?.descricao || "";
     const meta: Array<Record<string, string>> = [
       { title },

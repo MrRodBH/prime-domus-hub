@@ -25,7 +25,11 @@ assert.doesNotMatch(wizard, /localStorage|sessionStorage/);
 assert.match(wizard, /Salvar e continuar/);
 assert.match(wizard, /Publicar site/);
 assert.match(wizard, /nada vai ao ar sem a sua confirmação/);
-assert.doesNotMatch(wizard, /publishTenant/);
+// Owner decision 2026-12-08: the builder publishes by itself, always behind an explicit confirmation dialog
+// and through the permission-checked publication function; drafts are saved first.
+assert.match(wizard, /publishTenantConfiguration/);
+assert.match(wizard, /<AlertDialog open=\{confirming\}/);
+assert.match(wizard, /if \(publish\) await publishFn/);
 assert.match(route, /<WebsiteSetupWizard \/>/);
 assert.match(tenantRoute, /params\.tenantSlug !== tenant\.slug/);
 assert.match(tenantRoute, /meuTenantWorkspace/);

@@ -10,7 +10,14 @@ const registry = await import('data:text/javascript;base64,' + Buffer.from(bundl
 const allowedKeys = sql => [...sql.match(/v_allowed_keys constant text\[\] := ARRAY\[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 const keys = allowedKeys(applied);
 assert.equal(new Set(keys).size, keys.length, 'SQL catalog must not contain duplicate keys');
-assert.deepEqual([...Object.keys(registry.getConfigurationDefaults())].sort(), [...keys].sort(), 'SQL and server catalogs must cover exactly the same fields');
+// The website templates migration patches the live validator in place: it adds the palette and cover-image keys
+// and replaces the allowed template ids. The server catalog must match the validator after that patch.
+const templates = read('./drizzle/migrations/0015_website_templates_palettes_validator.sql');
+const templateKeys = ['website_palette', 'hero_image'];
+for (const key of templateKeys) assert.match(templates, new RegExp(`'${key}'`), `templates migration missing ${key}`);
+for (const id of registry.getConfigurationDefinition('website_theme').options) assert.match(templates, new RegExp(`'${id}'`), `templates migration missing template ${id}`);
+for (const id of registry.getConfigurationDefinition('website_palette').options) assert.match(templates, new RegExp(`'${id}'`), `templates migration missing palette ${id}`);
+assert.deepEqual([...Object.keys(registry.getConfigurationDefaults())].sort(), [...keys, ...templateKeys].sort(), 'SQL and server catalogs must cover exactly the same fields');
 const added = keys.filter(key => !allowedKeys(original).includes(key));
 assert.deepEqual(added.sort(), ['website_setup_status','website_setup_step','website_theme','logo_alignment','website_selected_pages','website_preview_viewport'].sort());
 

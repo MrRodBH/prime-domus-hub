@@ -129,12 +129,12 @@ export function TemplateHeader({ model, overlay = false }: { model: SiteModel; o
       <Brand model={model} light={light} />
       <nav className="hidden items-center gap-8 lg:flex" aria-label="Menu">{nav()}</nav>
       <div className="flex items-center gap-2">
-        <ContactButton model={model} className="hidden sm:inline-flex"
+        <span className="hidden sm:block"><ContactButton model={model}
           style={overlay
             ? { border: "1px solid var(--rt-accent)", color: "var(--rt-accent)" }
             : onPrimary ? { background: "var(--rt-accent)", color: "var(--rt-on-accent)" }
             : t === "minimalista" ? { border: "1px solid var(--rt-text)", color: "var(--rt-text)" }
-            : { background: "var(--rt-primary)", color: "var(--rt-on-primary)" }} />
+            : { background: "var(--rt-primary)", color: "var(--rt-on-primary)" }} /></span>
         {toggle}
       </div>
     </div>
@@ -378,7 +378,7 @@ function Featured({ model }: { model: SiteModel }) {
   const centered = t === "exclusive" || t === "editorial";
   return (
     <section className="mx-auto max-w-7xl px-6 py-16 md:py-24">
-      <div className={`mb-10 flex flex-wrap items-end gap-4 ${centered ? "flex-col items-center text-center" : "justify-between"}`}>
+      <div className={`mb-10 flex gap-4 ${centered ? "flex-col items-center text-center" : "flex-wrap items-end justify-between"}`}>
         <div>
           <p className={`mb-3 ${look.label}`} style={{ color: "var(--rt-accent)" }}>Destaques</p>
           <h2 style={head} className={`text-3xl md:text-4xl ${look.headClass}`}>Imóveis em destaque</h2>

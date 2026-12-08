@@ -7,7 +7,7 @@ import { obterSiteSettings } from "@/lib/api/site.functions";
 import { listarLancamentosPublico } from "@/lib/api/lancamentos.functions";
 import heroImg from "@/assets/hero.jpg";
 
-const DEFAULT_META_TITLE = "Lançamentos — RM Prime Imóveis";
+const DEFAULT_META_TITLE = "Lançamentos";
 const DEFAULT_META_DESC = "Empreendimentos exclusivos com acesso antecipado em BH e Nova Lima.";
 
 type LancamentoCard = {

@@ -55,6 +55,6 @@ function Home() {
   // Without highlighted properties the home shows the most recent ones.
   const { data: recent } = useQuery({ ...recentQuery, staleTime: 2 * 60 * 1000, enabled: noFeatured });
   const list = featured && featured.length > 0 ? featured : recent ?? [];
-  const model = useSiteModel(list.map(toPropertyCard));
+  const model = useSiteModel(list.map((item) => toPropertyCard(item as Parameters<typeof toPropertyCard>[0])));
   return <TemplateHome model={model} />;
 }

@@ -10,13 +10,22 @@
 - [x] Apagadas as 4 outras contas de acesso
 - [x] Removidos os 2 registros de rmprimeimoveis.com.br na Cloudflare do Real One
 - [x] Removido o atalho temporário da RM Prime; Super Admin conferido vazio no preview (0 empresas, 2 planos)
-- [ ] Owner: remover rmprimeimoveis.com.br e www em Project Settings → Domains
-- [ ] Textos fixos da RM Prime nas páginas públicas do site (capa, depoimento, título padrão) — saem na Fase 2/3 com os novos templates
+- [x] Owner removeu rmprimeimoveis.com.br e www em Project Settings → Domains e publicou
+- [x] Textos fixos da RM Prime removidos das páginas públicas (capa, depoimentos, títulos, cabeçalho, rodapé, WhatsApp)
 
-## Fase 2 — 6 templates e paletas
-## Fase 3 — Construtor de site simplificado com prévia e publicação
-## Fase 4 — Contratação de teste como cliente novo e conexão do domínio
-## Fase 5 — Montagem do site RM Prime pelo construtor
+## Fase 2 — Motor de templates e construtor simplificado
+- [x] 2.1 Seis modelos nativos: Minimalista, Exclusive, Urbano, Busca em destaque, Editorial e Clássico — conferidos no navegador (computador e celular)
+- [x] 2.2 Seis paletas prontas + cor de destaque livre; regra do banco aceita os novos modelos/paletas e recusa valores inválidos (conferido)
+- [x] 2.3 Construtor em 7 etapas (modelo, identidade, capa, menu, rodapé e contatos, aviso de e-mail, prévia e publicação) com prévia ao vivo — tela construída
+- [ ] 2.3 Testar o construtor de ponta a ponta (salvar, enviar imagens, publicar) com uma empresa de teste — não há empresa cadastrada; fazer junto com a Fase 3
+- [x] 2.4 Tela pública "site em configuração" para empresa que ainda não publicou — construída; conferir com a empresa de teste da Fase 3
+- [ ] Páginas internas (Imóveis, Sobre, Contato, Lançamentos) seguem a paleta e o topo/rodapé do modelo, mas o miolo ainda usa o layout único anterior
+
+## Fase 3 — Preparação da contratação real
+- [ ] 3.1 Cupom de teste 100% no Stripe (ou cobrança de R$ 1,00)
+- [ ] 3.2 Teste de integridade do checkout e contrato em /contratar?plano=basico
+## Fase 4 — Jornada do novo cliente (executada pelo owner): contratação, primeiro acesso, site, domínio, publicação
+## Fase 5 — Validação no Super Admin
 
 ## Histórico anterior
 - [ ] Roteamento automático por Worker: corrigir validação compartilhada, publicar Real One e homologar antes de qualquer mudança de tráfego; segredo já configurado nos dois ambientes.

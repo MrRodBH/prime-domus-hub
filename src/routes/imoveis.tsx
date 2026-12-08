@@ -47,9 +47,9 @@ export const Route = createFileRoute("/imoveis")({
   loaderDeps: ({ search }) => search,
   head: () => ({
     meta: [
-      { title: "Imóveis à venda em Belo Horizonte — RM Prime" },
-      { name: "description", content: "Catálogo de imóveis de alto padrão à venda em Belo Horizonte: coberturas, casas em condomínio, apartamentos e garden em Lourdes, Belvedere e Vila da Serra." },
-      { property: "og:title", content: "Imóveis à venda em Belo Horizonte — RM Prime" },
+      { title: "Imóveis à venda" },
+      { name: "description", content: "Catálogo de imóveis à venda: apartamentos, casas, coberturas e terrenos." },
+      { property: "og:title", content: "Imóveis à venda" },
       { property: "og:description", content: "Catálogo exclusivo de imóveis de alto padrão em BH." },
       { property: "og:url", content: "/imoveis" },
     ],
