@@ -3,15 +3,15 @@
 ## Fase 1 — Reset total (estado zero)
 - [x] Owner removeu na Cloudflare os registros A (raiz e www) e a Page Rule de rmprimeimoveis.com.br
 - [x] Inventário do que existe: 77 empresas (RM Prime + 76 de teste interno), 4 domínios, 59 arquivos, 5 contas de acesso, ~47 mil registros de log
-- [ ] Decisão do owner: cópia de segurança antes de apagar (pergunta aberta)
-- [ ] Decisão do owner: quais contas de acesso permanecem (pergunta aberta)
-- [ ] Apagar todas as empresas e seus dados (imóveis, leads, corretores, blog, site, campanhas, CRM, configurações)
-- [ ] Apagar logs: conexão de domínio, auditoria, eventos do sistema, envios de e-mail
-- [ ] Apagar arquivos enviados (fotos de imóveis e imagens do site)
-- [ ] Remover os registros de rmprimeimoveis.com.br na Cloudflare do Real One (hostnames personalizados)
+- [x] Decisões do owner: apagar sem cópia; manter só o login rodolfovaz882@gmail.com; nada do SaaS é alterado
+- [x] Apagadas as 77 empresas e todos os seus dados (imóveis, leads, corretores, blog, site, campanhas, CRM, configurações)
+- [x] Apagados os logs: conexão de domínio, auditoria, eventos do sistema, envios de e-mail
+- [x] Apagados os 59 arquivos enviados (fotos de imóveis e imagens do site)
+- [x] Apagadas as 4 outras contas de acesso
+- [x] Removidos os 2 registros de rmprimeimoveis.com.br na Cloudflare do Real One
+- [x] Removido o atalho temporário da RM Prime; Super Admin conferido vazio no preview (0 empresas, 2 planos)
 - [ ] Owner: remover rmprimeimoveis.com.br e www em Project Settings → Domains
-- [ ] Remover do código o atalho e os textos fixos da RM Prime; conferir Super Admin vazio no preview
-- [ ] Manter: planos comerciais, integração Stripe, perfis de acesso padrão, conta Super Admin
+- [ ] Textos fixos da RM Prime nas páginas públicas do site (capa, depoimento, título padrão) — saem na Fase 2/3 com os novos templates
 
 ## Fase 2 — 6 templates e paletas
 ## Fase 3 — Construtor de site simplificado com prévia e publicação
