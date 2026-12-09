@@ -67,9 +67,9 @@ function statusVariant(status: DomainActivationStatus): "default" | "secondary" 
   return "secondary";
 }
 
-export function TenantDomainWorkspace() {
+export function TenantDomainWorkspace({ dominioInicial = "" }: { dominioInicial?: string } = {}) {
   const queryClient = useQueryClient();
-  const [hostname, setHostname] = useState("");
+  const [hostname, setHostname] = useState(dominioInicial);
   const [executionMode, setExecutionMode] = useState<DomainExecutionMode>("api_automated");
   const [hostnameKind, setHostnameKind] = useState<DomainHostnameKind>("canonical");
   const [replacementHostname, setReplacementHostname] = useState("");

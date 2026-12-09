@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { identificarProvedorDominio, type ProvedorDominioDto } from "@/lib/api/tenant-domain-provider.functions";
 import { obterEnderecoPronto, reservarEnderecoPronto, verificarEnderecoPronto, type DisponibilidadeDto } from "@/lib/api/tenant-platform-address.functions";
 import { PRIMEIROS_PASSOS_KEY } from "./PrimeirosPassosPage";
 
@@ -24,6 +25,14 @@ export function EnderecoSitePage() {
   const [resultado, setResultado] = useState<DisponibilidadeDto | null>(null);
   const [trocando, setTrocando] = useState(false);
   const [dominioAberto, setDominioAberto] = useState(false);
+  const identificar = useServerFn(identificarProvedorDominio);
+  const [dominio, setDominio] = useState("");
+  const [provedor, setProvedor] = useState<ProvedorDominioDto | null>(null);
+  const identificacao = useMutation({
+    mutationFn: (valor: string) => identificar({ data: { dominio: valor } }),
+    onSuccess: (r) => { setProvedor(r); setDominioAberto(false); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível consultar o domínio. Tente novamente."),
+  });
 
   const consulta = useMutation({
     mutationFn: (valor: string) => verificar({ data: { nome: valor } }),
@@ -119,16 +128,53 @@ export function EnderecoSitePage() {
           <Globe2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold">Já tenho um domínio</h2>
-            <p className="text-sm text-muted-foreground">Use o seu próprio endereço (ex.: suaimobiliaria.com.br). O painel mostra exatamente o que copiar no site onde o domínio foi registrado, como o Registro.br, e acompanha a conexão sozinho.</p>
+            <p className="text-sm text-muted-foreground">Use o seu próprio endereço (ex.: suaimobiliaria.com.br). Digite o domínio e o painel descobre onde ele está hospedado.</p>
           </div>
         </div>
+        {data.ehAdmin ? (
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (dominio.trim().length >= 4) identificacao.mutate(dominio); }}>
+            <div className="space-y-2">
+              <Label htmlFor="dominio-proprio">Seu domínio</Label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input id="dominio-proprio" value={dominio} maxLength={253} placeholder="suaimobiliaria.com.br" autoCapitalize="none" spellCheck={false} onChange={(e) => { setDominio(e.target.value); setProvedor(null); }} />
+                <Button type="submit" disabled={identificacao.isPending || dominio.trim().length < 4} className="shrink-0">{identificacao.isPending ? "Consultando…" : "Identificar meu domínio"}</Button>
+              </div>
+            </div>
+            {provedor ? (
+              <div className="rounded-md border border-border bg-muted/40 p-4 text-sm" role="status">
+                {provedor.situacao === "identificado" && provedor.provedor ? (
+                  <>
+                    <p><span className="font-mono">{provedor.dominio}</span> está hospedado na <strong>{provedor.provedor.nome}</strong>.</p>
+                    <p className="mt-1 text-muted-foreground">Para conectar, você entra na sua conta da {provedor.provedor.nome} e copia os registros que o painel mostra a seguir. O painel acompanha a conexão sozinho.</p>
+                  </>
+                ) : provedor.situacao === "desconhecido" ? (
+                  <>
+                    <p>Encontramos <span className="font-mono">{provedor.dominio}</span>, mas não reconhecemos a empresa onde ele está hospedado.</p>
+                    <p className="mt-1 text-muted-foreground">Você pode continuar: o painel mostra os registros para copiar no site onde o domínio foi registrado.</p>
+                  </>
+                ) : (
+                  <>
+                    <p>Não encontramos <span className="font-mono">{provedor.dominio}</span> na internet. Confira se digitou certo.</p>
+                    <p className="mt-1 text-muted-foreground">Ainda não tem um domínio? Use o endereço pronto acima — ele funciona na hora.</p>
+                  </>
+                )}
+                {provedor.situacao !== "sem-dns" ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button type="button" size="sm" onClick={() => setDominioAberto(true)}>Continuar com este domínio</Button>
+                    {provedor.provedor ? <Button asChild type="button" size="sm" variant="outline"><a href={provedor.provedor.login} target="_blank" rel="noreferrer">Abrir a {provedor.provedor.nome}</a></Button> : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </form>
+        ) : null}
         <Button variant="outline" aria-expanded={dominioAberto} onClick={() => setDominioAberto((v) => !v)}>
-          {dominioAberto ? "Fechar" : "Conectar ou acompanhar meu domínio"}
+          {dominioAberto ? "Fechar" : "Acompanhar um domínio já cadastrado"}
           <ChevronDown className={`ml-2 size-4 transition-transform ${dominioAberto ? "rotate-180" : ""}`} aria-hidden />
         </Button>
       </Card>
 
-      {dominioAberto ? <TenantDomainWorkspace /> : null}
+      {dominioAberto ? <TenantDomainWorkspace key={provedor?.dominio ?? ""} dominioInicial={provedor && provedor.situacao !== "sem-dns" ? provedor.dominio : ""} /> : null}
     </div>
   );
 }

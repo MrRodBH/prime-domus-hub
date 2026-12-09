@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { PAINEL_MENU, painelLocal, painelSubDoCaminho } from "../../src/components/workspace/PainelFrame";
-import { resumirPrimeirosPassos } from "../../src/lib/onboarding";
+import { estadoPassoSite, resumirPrimeirosPassos } from "../../src/lib/onboarding";
 
 const filhos = (rotulo: string) => PAINEL_MENU.find((i) => i.rotulo === rotulo)?.filhos.map((f) => f.rotulo);
 
@@ -59,4 +59,14 @@ test("dados cadastrais é o primeiro passo e só conclui com documento, CRECI, e
   expect(cadastroCompleto({ ...ok, whatsapp: "" })).toBe(false);
   expect(cadastroCompleto({ ...ok, email: "sem-arroba" })).toBe(false);
   expect(cadastroCompleto({ ...ok, tipo: "pj" })).toBe(false);
+});
+
+test("personalizar o site só conclui quando o cliente publica pelo construtor", () => {
+  // Empresa recém-criada: existe uma configuração técnica publicada, mas o construtor nunca foi usado.
+  expect(estadoPassoSite("not_started", null)).toBe("pendente");
+  expect(estadoPassoSite(null, null)).toBe("pendente");
+  // Cliente começou a montar e salvou um rascunho.
+  expect(estadoPassoSite("not_started", "in_progress")).toBe("andamento");
+  // Cliente publicou pelo construtor.
+  expect(estadoPassoSite("draft_ready", null)).toBe("concluido");
 });

@@ -136,3 +136,17 @@ export async function observeDnsCname(
     clearTimeout(timeout);
   }
 }
+
+/** Servidores de nomes públicos do domínio registrável; lista vazia quando o domínio não existe no DNS. */
+export async function observeDnsNameservers(domain: string, fetcher: typeof fetch = fetch): Promise<readonly string[]> {
+  if (!/^[a-z0-9.-]{3,253}$/.test(domain)) throw new DomainError("domain_invalid_hostname", "Invalid DNS hostname");
+  const endpoint = new URL("https://cloudflare-dns.com/dns-query");
+  endpoint.searchParams.set("name", domain);
+  endpoint.searchParams.set("type", "NS");
+  const response = await fetcher(endpoint, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new DomainError("domain_provider_unavailable", "Public DNS unavailable", { retryable: true });
+  const payload = await response.json() as { Status?: number; Answer?: { type: number; data: string }[] };
+  if (payload.Status === 3) return [];
+  if (payload.Status !== 0) throw new DomainError("domain_provider_unavailable", "Public DNS answer unavailable", { retryable: true });
+  return [...new Set((payload.Answer ?? []).filter((r) => r.type === 2).map((r) => r.data.toLowerCase().replace(/\.$/, "")))];
+}

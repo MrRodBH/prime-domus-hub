@@ -15,6 +15,16 @@ const DEFINICAO: readonly Omit<Passo, "estado">[] = [
   { id: "site", ordem: 4, titulo: "Personalizar o site", descricao: "Escolha um modelo, as cores e os dados da imobiliária no Construtor de site e publique.", acao: "Abrir o construtor", destino: "/site" },
 ];
 
+/**
+ * Passo "Personalizar o site": só conclui quando o próprio cliente publicou pelo Construtor de site.
+ * A configuração técnica criada junto com a empresa (sem passar pelo construtor) não conta.
+ */
+export function estadoPassoSite(estadoPublicado: unknown, estadoRascunho: unknown): EstadoPasso {
+  if (estadoPublicado === "draft_ready") return "concluido";
+  if (estadoRascunho === "in_progress" || estadoRascunho === "draft_ready" || estadoPublicado === "in_progress") return "andamento";
+  return "pendente";
+}
+
 export function resumirPrimeirosPassos(entrada: PrimeirosPassosEntrada) {
   const passos: Passo[] = DEFINICAO.map((p) => ({ ...p, estado: entrada[p.id] }));
   const faltando = passos.filter((p) => p.estado !== "concluido");
