@@ -79,8 +79,9 @@
 - [x] Configurações › Dados cadastrais como 1º passo (4 etapas no sininho e nas boas-vindas)
 - [x] Etapa 4.1 (painel): Configurações › Domínio com duas opções — endereço pronto (nome comercial → disponibilidade → sugestões) e domínio próprio; endereço pronto conclui o passo 2 — regras testadas; tela não conferida no navegador com usuário real
 - [x] Etapa 4.1 (ativação, Cloudflare): encaminhador atualizado publicado e regra *.realone.com.br ligada; realone.com.br, www, origin e sites excluídos — site de vendas conferido após a mudança
-- [ ] Etapa 4.1 (owner): criar o registro curinga no DNS (CNAME * → origin.realone.com.br, Proxied) e publicar o app
-- [ ] Etapa 4.1 (depois do owner): testar um endereço de teste de ponta a ponta e ligar PLATFORM_ADDRESS_LIVE para liberar "Abrir meu site"
+- [x] Etapa 4.1 (owner): registro curinga no DNS criado e app publicado
+- [x] Etapa 4.1: botão "Abrir meu site" liberado e conferido no painel com empresa de teste (removida)
+- [ ] Etapa 4.1 (owner): publicar o app para valer a nova conexão do encaminhador pelo endereço oficial; depois testar um endereço pronto aberto na internet
 - [ ] Etapa 4.1 (pendente de decisão): identificação da empresa na URL do painel acompanhar o endereço; endereço pronto redirecionar para o domínio próprio quando este estiver ativo
 - [ ] Etapa 4.2: conexão de domínio próprio em um clique nos provedores compatíveis; Registro.br segue manual assistido
 - [ ] Etapa 4.3: redes conectadas (Meta, Google, TikTok, LinkedIn), campanhas simplificadas e painel de KPIs
