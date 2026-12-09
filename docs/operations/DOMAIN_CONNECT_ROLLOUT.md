@@ -17,12 +17,12 @@ Owner decision 2026-12-09: use the open Domain Connect protocol (free), not Entr
 
 ## Steps, in order (each blocks the next)
 
-1. Decide the verification record prefix. The template fixes record names; today the prefix is the legacy `_rm-prime`. Change to the platform's own prefix before submitting (touches `domain-repository-command.server.ts`, SQL and tests).
-2. Decide the DNS shape for the root domain. The current plan is a CNAME; outside Cloudflare a root CNAME is not accepted, so the template needs `www` as the site address plus a root redirect, or root A records to a stable address (the ADR forbids relying on the hosting IP).
+1. Done (owner, 2026-12-09): the verification record is `_realone.<site address>` and its value starts with `realone-domain-verification=`; both live only in `src/lib/domains/site-address.ts`. Challenges already issued keep the name stored with them until rotated.
+2. Done (owner, 2026-12-09): the site address is `www.<domain>` (`resolveSiteAddress`, enforced in the server functions for the main address); the root is redirected to it with the DNS provider's own redirect, shown in the panel as a guided step. The template must carry that redirect as `REDIR301` so providers that support it write it too; the platform itself does not answer for the root unless the customer registers it as an alternative address.
 3. Generate the signing key pair; private key as a server secret, public key as TXT records on the platform zone (`syncPubKeyDomain`).
 4. Write the template `<platform-domain>.website.json` (TXT proof + CNAME, variables for proof value and target), test it in the Domain Connect online editor and lint it.
 5. Owner opens the pull request at github.com/Domain-Connect/Templates (Lovable does not execute GitHub operations) and requests onboarding at each target provider.
 6. Build discovery + signed apply URL + return route, wired to the existing `requestTenantDomain` flow; the button appears only when the provider confirms the template.
 7. Homologate with a real domain on an accepted provider.
 
-Smallest remaining gap: steps 1 and 2 are owner decisions; no one-click button is shown until step 6.
+Smallest remaining gap: step 3 (signing key pair); no one-click button is shown until step 6.

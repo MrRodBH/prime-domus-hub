@@ -18,6 +18,16 @@ import {
 import type { DomainOperationType, TenantDomainRecord } from "@/lib/domains/domain-contracts";
 import { DomainError, toSafeDomainError } from "@/lib/domains/domain-errors";
 import { verifyDomainOwnership } from "@/lib/domains/domain-ownership-verification.server";
+import { resolveSiteAddress } from "@/lib/domains/site-address";
+
+// O endereço principal fica sempre em "www" quando o cliente informa o domínio sem subendereço.
+function enderecoPrincipal(hostname: string): string {
+  try {
+    return resolveSiteAddress(hostname).siteHostname;
+  } catch {
+    return hostname; // inválido: a criação da solicitação devolve o erro seguro de sempre
+  }
+}
 
 const trusted = (context: any) => ({ userId: context.userId as string, tenant: context.tenant });
 const domainIdSchema = z.object({ domainId: z.string().uuid() }).strict();
@@ -89,7 +99,7 @@ export const requestTenantDomain = createServerFn({ method: "POST" })
     const authority = await authorizeTenantDomainOperation(trusted(context), "request");
     let domain = await createTenantDomainRequest({
       authority,
-      hostname: data.hostname,
+      hostname: data.hostnameKind === "canonical" ? enderecoPrincipal(data.hostname) : data.hostname,
       executionMode: data.executionMode,
       hostnameKind: data.hostnameKind,
     });
@@ -178,7 +188,7 @@ export const requestDomainReplacement = createServerFn({ method: "POST" })
     const authority = await authorizeTenantDomainOperation(trusted(context), "request");
     let domain = await createTenantDomainRequest({
       authority,
-      hostname: data.hostname,
+      hostname: enderecoPrincipal(data.hostname),
       executionMode: data.executionMode,
       hostnameKind: "canonical",
       incumbentDomainId: data.incumbentDomainId,

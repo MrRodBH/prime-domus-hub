@@ -159,6 +159,9 @@ export function EnderecoSitePage() {
                   </>
                 )}
                 {provedor.situacao !== "sem-dns" ? (
+                  <p className="mt-3">O endereço do seu site será <span className="break-all font-mono">{provedor.enderecoSite}</span>.{provedor.raiz ? <> Quem digitar <span className="break-all font-mono">{provedor.raiz}</span> (sem www) é levado para ele pelo redirecionamento que o painel mostra a seguir.</> : null}</p>
+                ) : null}
+                {provedor.situacao !== "sem-dns" ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button type="button" size="sm" onClick={() => setDominioAberto(true)}>Continuar com este domínio</Button>
                     {provedor.provedor ? <Button asChild type="button" size="sm" variant="outline"><a href={provedor.provedor.login} target="_blank" rel="noreferrer">Abrir a {provedor.provedor.nome}</a></Button> : null}
@@ -174,7 +177,7 @@ export function EnderecoSitePage() {
         </Button>
       </Card>
 
-      {dominioAberto ? <TenantDomainWorkspace key={provedor?.dominio ?? ""} dominioInicial={provedor && provedor.situacao !== "sem-dns" ? provedor.dominio : ""} /> : null}
+      {dominioAberto ? <TenantDomainWorkspace key={provedor?.dominio ?? ""} dominioInicial={provedor && provedor.situacao !== "sem-dns" ? provedor.enderecoSite : ""} /> : null}
     </div>
   );
 }

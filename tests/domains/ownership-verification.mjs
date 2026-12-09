@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const initialDomain = { id: 'domain-a', tenantId: 'tenant-a', generation: 1, status: 'pending_ownership_verification' };
-const initialChallenge = { id: 'proof-a', generation: 1, challengeVersion: 2, status: 'active', expiresAt: new Date(Date.now()+60000).toISOString(), recordName: '_rm-prime.fixture.invalid' };
+const initialChallenge = { id: 'proof-a', generation: 1, challengeVersion: 2, status: 'active', expiresAt: new Date(Date.now()+60000).toISOString(), recordName: '_realone.fixture.invalid' };
 const authority = { tenantId: 'tenant-a', userId: 'user-a', origin: 'selection', isSuperAdmin: false };
 let domain, challenge, calls, values, fault;
 const reset = () => { domain={...initialDomain}; challenge={...initialChallenge}; calls=[]; values=['observed-proof']; fault=null; };

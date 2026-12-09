@@ -74,8 +74,8 @@ globalThis.connectionWorker = {
   },
   async transitionTenantDomain({domain:d,to}) {assert.equal(d.lockVersion,current.lockVersion);transitions.push(to);current={...current,status:to,lockVersion:current.lockVersion+1};return structuredClone(current);},
   async observeDnsCname(){return {targets:[],observedAt:'fixture-time',resolver:'fixture'};},
-  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_rm-prime.fixture.invalid'}:{status:'verified',generation:1};},
-  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_rm-prime.fixture.invalid'};},
+  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_realone.fixture.invalid'}:{status:'verified',generation:1};},
+  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_realone.fixture.invalid'};},
   async verifyOwnershipObservation(){return {verified:false,domain:current};},
   async getProviderAccountForDomain(){throw Error('Provider not configured');},
   createCloudflareAdapter(){throw Error('No provider calls permitted');},
@@ -150,8 +150,8 @@ assert.doesNotMatch(summary({...domain,status:'active',enabled:false},[]).messag
 const candidate={...domain,status:'pending_ssl',normalizedHostname:'tenant-a.example.com',registrableDomain:'example.com',metadata:{required_dns_generation:1,required_dns_observed:true,last_reconciliation_generation:1,last_reconciliation_success:true,lovableStatus:'Live',sharedIpMatches:true,httpsOk:true}};
 let binding=null;
 globalThis.connectionEvidence={
-  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_rm-prime.fixture.invalid'}:{status:'verified',generation:1};},
-  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_rm-prime.fixture.invalid'};},
+  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_realone.fixture.invalid'}:{status:'verified',generation:1};},
+  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_realone.fixture.invalid'};},
   async verifyOwnershipObservation(){return {verified:false,domain:current};},
   async getDomainProviderIdentityBinding(){return binding;},
   async listTenantDomains(){return [];},
