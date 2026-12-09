@@ -183,7 +183,7 @@ export function EnderecoSitePage() {
         </Button>
       </Card>
 
-      {dominioAberto ? <TenantDomainWorkspace key={provedor?.dominio ?? ""} dominioInicial={provedor && provedor.situacao !== "sem-dns" ? provedor.enderecoSite : ""} /> : null}
+      {dominioAberto ? <TenantDomainWorkspace key={provedor?.dominio ?? ""} dominioInicial={provedor && provedor.situacao !== "sem-dns" ? provedor.enderecoSite : ""} provedor={provedor?.provedor ?? null} /> : null}
     </div>
   );
 }
