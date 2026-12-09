@@ -5,15 +5,17 @@ export interface DnsProvider {
   nome: string;
   /** Endereço onde o cliente entra na conta do provedor. */
   login: string;
+  /** Onde ficam os registros de DNS dentro da conta do provedor, quando conhecido. */
+  areaDns?: string;
 }
 
 const PROVIDERS: readonly (DnsProvider & { sufixos: readonly string[] })[] = [
-  { id: "registro-br", nome: "Registro.br", login: "https://registro.br/login/", sufixos: ["dns.br", "registro.br"] },
-  { id: "cloudflare", nome: "Cloudflare", login: "https://dash.cloudflare.com/login", sufixos: ["ns.cloudflare.com"] },
-  { id: "godaddy", nome: "GoDaddy", login: "https://sso.godaddy.com/", sufixos: ["domaincontrol.com"] },
-  { id: "hostgator", nome: "HostGator", login: "https://cliente.hostgator.com.br/", sufixos: ["hostgator.com.br", "hostgator.com", "hostgator.mx"] },
-  { id: "locaweb", nome: "Locaweb", login: "https://login.locaweb.com.br/", sufixos: ["locaweb.com.br"] },
-  { id: "hostinger", nome: "Hostinger", login: "https://hpanel.hostinger.com/", sufixos: ["dns-parking.com", "hostinger.com", "hostinger.com.br"] },
+  { id: "registro-br", nome: "Registro.br", login: "https://registro.br/login/", areaDns: "clique no seu domínio e, em “DNS”, escolha “Editar zona”", sufixos: ["dns.br", "registro.br"] },
+  { id: "cloudflare", nome: "Cloudflare", login: "https://dash.cloudflare.com/login", areaDns: "escolha o seu domínio e abra “DNS › Records”", sufixos: ["ns.cloudflare.com"] },
+  { id: "godaddy", nome: "GoDaddy", login: "https://sso.godaddy.com/", areaDns: "abra “Meus produtos”, escolha o domínio e clique em “DNS”", sufixos: ["domaincontrol.com"] },
+  { id: "hostgator", nome: "HostGator", login: "https://cliente.hostgator.com.br/", areaDns: "abra “Domínios” e escolha “Zona DNS” no seu domínio", sufixos: ["hostgator.com.br", "hostgator.com", "hostgator.mx"] },
+  { id: "locaweb", nome: "Locaweb", login: "https://login.locaweb.com.br/", areaDns: "abra “Domínios” e escolha “Zona de DNS” no seu domínio", sufixos: ["locaweb.com.br"] },
+  { id: "hostinger", nome: "Hostinger", login: "https://hpanel.hostinger.com/", areaDns: "abra “Domínios”, escolha o domínio e clique em “DNS / Nameservers”", sufixos: ["dns-parking.com", "hostinger.com", "hostinger.com.br"] },
   { id: "uol-host", nome: "UOL Host", login: "https://painel.uolhost.uol.com.br/", sufixos: ["uol.com.br", "uolhost.com.br"] },
   { id: "kinghost", nome: "KingHost", login: "https://painel.kinghost.com.br/", sufixos: ["kinghost.net", "kinghost.com.br"] },
   { id: "umbler", nome: "Umbler", login: "https://app.umbler.com/", sufixos: ["umbler.com"] },

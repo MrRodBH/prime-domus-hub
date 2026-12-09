@@ -143,23 +143,29 @@ export function EnderecoSitePage() {
             {provedor ? (
               <div className="rounded-md border border-border bg-muted/40 p-4 text-sm" role="status">
                 {provedor.situacao === "identificado" && provedor.provedor ? (
-                  <>
-                    <p><span className="font-mono">{provedor.dominio}</span> está hospedado na <strong>{provedor.provedor.nome}</strong>.</p>
-                    <p className="mt-1 text-muted-foreground">Para conectar, você entra na sua conta da {provedor.provedor.nome} e copia os registros que o painel mostra a seguir. O painel acompanha a conexão sozinho.</p>
-                  </>
+                  <p><span className="break-all font-mono">{provedor.dominio}</span> está hospedado na <strong>{provedor.provedor.nome}</strong>.</p>
                 ) : provedor.situacao === "desconhecido" ? (
-                  <>
-                    <p>Encontramos <span className="font-mono">{provedor.dominio}</span>, mas não reconhecemos a empresa onde ele está hospedado.</p>
-                    <p className="mt-1 text-muted-foreground">Você pode continuar: o painel mostra os registros para copiar no site onde o domínio foi registrado.</p>
-                  </>
+                  <p>Encontramos <span className="break-all font-mono">{provedor.dominio}</span>, mas não reconhecemos a empresa onde ele está hospedado. Você pode continuar mesmo assim.</p>
                 ) : (
                   <>
-                    <p>Não encontramos <span className="font-mono">{provedor.dominio}</span> na internet. Confira se digitou certo.</p>
+                    <p>Não encontramos <span className="break-all font-mono">{provedor.dominio}</span> na internet. Confira se digitou certo.</p>
                     <p className="mt-1 text-muted-foreground">Ainda não tem um domínio? Use o endereço pronto acima — ele funciona na hora.</p>
                   </>
                 )}
                 {provedor.situacao !== "sem-dns" ? (
-                  <p className="mt-3">O endereço do seu site será <span className="break-all font-mono">{provedor.enderecoSite}</span>.{provedor.raiz ? <> Quem digitar <span className="break-all font-mono">{provedor.raiz}</span> (sem www) é levado para ele pelo redirecionamento que o painel mostra a seguir.</> : null}</p>
+                  <>
+                    <p className="mt-3">O endereço do seu site será <span className="break-all font-mono">{provedor.enderecoSite}</span>.</p>
+                    <h3 className="mt-4 font-semibold">{provedor.provedor ? `Como conectar pela ${provedor.provedor.nome}` : "Como conectar"}</h3>
+                    <ol className="mt-2 list-decimal space-y-2 pl-5">
+                      <li>Clique em “Continuar com este domínio”. O painel gera os registros do seu site.</li>
+                      <li>{provedor.provedor
+                        ? <>Entre na sua conta da {provedor.provedor.nome}{provedor.provedor.areaDns ? <> e {provedor.provedor.areaDns}</> : <> e abra a área de DNS (zona DNS) do domínio</>}.</>
+                        : <>Entre no site onde o domínio foi registrado e abra a área de DNS (zona DNS) do domínio.</>}</li>
+                      <li>Copie para lá os registros que o painel mostrar: um TXT que comprova que o domínio é seu e um CNAME para o endereço com www. Não apague os registros de e-mail.</li>
+                      {provedor.raiz ? <li>Crie o redirecionamento de <span className="break-all font-mono">{provedor.raiz}</span> (sem www) para o endereço do site, com os dados que o painel mostrar.</li> : null}
+                      <li>Pronto: o painel confere os registros sozinho e avisa quando o site estiver no ar. Pode levar de alguns minutos a algumas horas.</li>
+                    </ol>
+                  </>
                 ) : null}
                 {provedor.situacao !== "sem-dns" ? (
                   <div className="mt-3 flex flex-wrap gap-2">

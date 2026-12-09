@@ -17,6 +17,7 @@ import {
 } from "@/lib/domains/domain-repository.server";
 import type { DomainOperationType, TenantDomainRecord } from "@/lib/domains/domain-contracts";
 import { DomainError, toSafeDomainError } from "@/lib/domains/domain-errors";
+import { getDomainProviderIdentityBinding } from "@/lib/domains/domain-repository-provider.server";
 import { verifyDomainOwnership } from "@/lib/domains/domain-ownership-verification.server";
 import { resolveSiteAddress } from "@/lib/domains/site-address";
 
@@ -293,13 +294,18 @@ export const requestDomainRemoval = createServerFn({ method: "POST" })
         recoveryTarget: domain.status === "failed" ? "removal_pending" : null,
       });
     }
+    // Sem objeto criado no provedor não há limpeza externa: a remoção termina nesta mesma chamada.
+    if ((await getDomainProviderIdentityBinding(domain)) === null) {
+      domain = await transitionTenantDomain({ authority, domain, to: "revoked" });
+      return { domain, job: null, publicAuthorityClosed: true, removedNow: true };
+    }
     const job = await enqueueDomainJob({
       authority,
       domain,
       operationType: "cleanup_domain",
       payload: { requestedAt: new Date().toISOString(), publicAuthorityClosedAtRequest: true },
     });
-    return { domain, job, publicAuthorityClosed: true };
+    return { domain, job, publicAuthorityClosed: true, removedNow: false };
   });
 
 export const cancelCancellableDomainOperation = createServerFn({ method: "POST" })

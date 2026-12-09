@@ -141,6 +141,13 @@
       "when": 1796772169903,
       "tag": "0019_tenant_platform_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796830192560,
+      "tag": "0020_domain_removal_immediate_reuse",
+      "breakpoints": true
     }
   ]
 }

@@ -14,7 +14,7 @@ export interface ProvedorDominioDto {
   raiz: string | null;
   /** "identificado": provedor conhecido; "desconhecido": DNS existe, provedor fora da lista; "sem-dns": domínio não encontrado. */
   situacao: "identificado" | "desconhecido" | "sem-dns";
-  provedor: { id: string; nome: string; login: string } | null;
+  provedor: { id: string; nome: string; login: string; areaDns?: string } | null;
 }
 
 export const identificarProvedorDominio = createServerFn({ method: "POST" })
