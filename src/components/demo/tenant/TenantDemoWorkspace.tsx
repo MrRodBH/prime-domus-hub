@@ -68,7 +68,10 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
         faixa={
           <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-4 py-2.5 text-sm text-primary-foreground md:px-8">
             <p>Demonstração do Real One com dados fictícios da <strong>{empresa}</strong>. É este o painel que sua imobiliária recebe.</p>
-            <Button asChild size="sm" variant="secondary"><Link to="/planos">Escolher plano</Link></Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild size="sm" variant="secondary"><Link to="/auth">Já sou Cliente</Link></Button>
+              <Button asChild size="sm" variant="secondary"><Link to="/planos">Escolher plano</Link></Button>
+            </div>
           </div>
         }
         titulo={titulo}

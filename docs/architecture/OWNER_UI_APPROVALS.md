@@ -1,5 +1,9 @@
 # Owner UI approvals — durable continuity
 
+## Owner request — demonstration login access (2026-12-09)
+The owner explicitly authorized “Já sou Cliente” in the public demonstration, linking to the existing `/auth`. This narrow presentation exception supersedes the SaaS presentation freeze only for that access button. Keep the homepage opening `/demonstracao`, plan CTA, shared company menu, themes and authentication authority unchanged.
+Continuity consulted: this document, root AGENTS.md, SaaS preservation memory, current demonstration route/component and latest domain/onboarding commits. No domain or onboarding work is part of this change. Remaining delivery gap: publish the changed demonstration after preview verification.
+
 ## Approval recorded 2026-09-08, Round56
 Owner explicitly requested restoration of the approved lateral Super Admin menu, direct visible management entries, and documentation so future publications do not redesign it.
 
