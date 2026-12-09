@@ -2,6 +2,8 @@
 import { RESERVED_TENANT_SLUGS, tenantSlugFrom } from "../adhesion/tenant-slug";
 
 export const PLATFORM_ADDRESS_BASE = "realone.com.br";
+/** DNS, TLS e ponte assinada homologados em 2026-12-09: endereços reservados já abrem publicamente. */
+export const PLATFORM_ADDRESS_LIVE = true;
 
 /** Nomes usados pela própria plataforma (site, e-mail, infraestrutura); nunca viram endereço de cliente. */
 const RESERVED_INFRA_LABELS = new Set([

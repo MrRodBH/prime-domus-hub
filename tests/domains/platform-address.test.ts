@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
-import { isValidPlatformLabel, platformHostname, platformLabelFrom, platformLabelFromHost, suggestPlatformLabels } from "../../src/lib/domains/platform-address";
+import { isValidPlatformLabel, PLATFORM_ADDRESS_LIVE, platformHostname, platformLabelFrom, platformLabelFromHost, suggestPlatformLabels } from "../../src/lib/domains/platform-address";
 import { selectExactlyOnePlatformAddress } from "../../src/lib/tenant.server";
+
+test("o endereço pronto está liberado depois da homologação da infraestrutura", () => {
+  expect(PLATFORM_ADDRESS_LIVE).toBe(true);
+});
 
 test("o nome comercial vira um endereço pronto na base da plataforma", () => {
   expect(platformLabelFrom("Imóveis São José")).toBe("imoveis-sao-jose");

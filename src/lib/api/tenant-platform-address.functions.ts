@@ -2,7 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
-import { isValidPlatformLabel, PLATFORM_ADDRESS_BASE, platformLabelFrom, suggestPlatformLabels } from "@/lib/domains/platform-address";
+import { isValidPlatformLabel, PLATFORM_ADDRESS_BASE, PLATFORM_ADDRESS_LIVE, platformLabelFrom, suggestPlatformLabels } from "@/lib/domains/platform-address";
 
 export interface EnderecoProntoDto { base: string; atual: string | null; sugestao: string; ehAdmin: boolean; noAr: boolean }
 export interface DisponibilidadeDto { nome: string; disponivel: boolean; alternativas: string[] }
@@ -44,7 +44,7 @@ export const obterEnderecoPronto = createServerFn({ method: "GET" })
     const nome = (typeof cadastro.data?.trade_name === "string" && cadastro.data.trade_name.trim()) || empresa.data?.nome || "";
     return {
       base: PLATFORM_ADDRESS_BASE, atual: atual.data?.label ?? null, sugestao: nome, ehAdmin,
-      noAr: process.env["PLATFORM_ADDRESS_LIVE"] === "true",
+      noAr: PLATFORM_ADDRESS_LIVE,
     };
   });
 

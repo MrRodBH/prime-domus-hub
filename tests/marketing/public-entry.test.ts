@@ -11,6 +11,7 @@ describe("platform presentation page", () => {
   });
   it("does not change tenant domains or existing SaaS paths", () => {
     expect(resolveP0HomologationEntry("https://rmprimeimoveis.com.br/")).toBeNull();
+    expect(resolveP0HomologationEntry("https://cliente.realone.com.br/")).toBeNull();
     expect(resolveP0HomologationEntry("https://realone.com.br/plataforma")).toBeNull();
     expect(resolveP0HomologationEntry("https://realone.com.br/demonstracao")).toBeNull();
     expect(resolveP0HomologationEntry("https://realone.com.br/auth")).toBeNull();

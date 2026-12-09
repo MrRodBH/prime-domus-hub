@@ -10,7 +10,7 @@ Consultados: AGENTS.md, ADR/DOMAIN_AUTOMATION_SUPABASE.md, DOMAIN_AUTOMATION_ROL
 
 1. Conectar a conta Cloudflare pelo formulário seguro. Token restrito à conta correta: **Conta → Workers Scripts → Editar**, **Zona → Workers Routes → Editar** e **Zona → Zona → Ler** na zona realone.com.br. Não usar Global API Key. Permissões adicionais só se a operação específica exigir.
 2. Criar Worker separado `realone-tenant-router` a partir do módulo pronto `workers/tenant-router/worker.mjs`. Seu fonte é `index.ts` com dependência compartilhada. Regenerar apenas esse módulo com `node scripts/domains/build-tenant-router.mjs`, sem empacotar o aplicativo.
-3. Configurar `TENANT_ROUTER_ORIGIN=https://prime-domus-hub.lovable.app` no Worker e no servidor publicado. Essa origem conhecida evita retornar à rota wildcard da zona SaaS.
+3. Configurar `TENANT_ROUTER_ORIGIN=https://realone.com.br` no Worker e no servidor publicado. Essa origem conhecida tem rota própria sem Worker e evita tanto a rota wildcard quanto o redirecionamento da hospedagem para o endereço técnico `prime-domus-hub.lovable.app`.
 4. Gerar no formulário seguro um segredo compartilhado `TENANT_ROUTER_SECRET` de no mínimo 64 caracteres. Copiar o mesmo valor para o segredo do Worker e salvá-lo no Real One. Não reutilizar segredo de certificado, de cron ou de prova de domínio.
 5. Publicar o Real One com essas configurações **antes** de ligar qualquer rota ao Worker.
 
