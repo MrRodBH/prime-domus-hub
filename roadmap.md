@@ -83,7 +83,14 @@
 - [x] Etapa 4.1: botão "Abrir meu site" liberado e conferido no painel com empresa de teste (removida)
 - [ ] Etapa 4.1 (owner): publicar o app para valer a nova conexão do encaminhador pelo endereço oficial; depois testar um endereço pronto aberto na internet
 - [ ] Etapa 4.1 (pendente de decisão): identificação da empresa na URL do painel acompanhar o endereço; endereço pronto redirecionar para o domínio próprio quando este estiver ativo
-- [ ] Etapa 4.2: conexão de domínio próprio em um clique nos provedores compatíveis; Registro.br segue manual assistido
+- [x] Passo 4 dos primeiros passos só conclui quando o cliente publica pelo construtor — conferido no painel com empresa de teste (removida)
+- [x] Domínio próprio: painel identifica o provedor onde o domínio está hospedado e pré-preenche a solicitação — regra testada; consulta real não conferida no preview (o ambiente de teste não acessa DNS público)
+- [x] Decisão do owner (2026-12-09): conexão em um clique pelo padrão aberto Domain Connect, sem Entri; roteiro em docs/operations/DOMAIN_CONNECT_ROLLOUT.md
+- [ ] Domain Connect 1 (decisão do owner): novo prefixo do registro de verificação no lugar de `_rm-prime`
+- [ ] Domain Connect 2 (decisão do owner): endereço principal em `www` com redirecionamento da raiz, para provedores que não aceitam CNAME na raiz
+- [ ] Domain Connect 3: chave de assinatura, modelo de registros e testes no editor oficial
+- [ ] Domain Connect 4 (owner): enviar o modelo ao repositório oficial e pedir a liberação em cada provedor
+- [ ] Domain Connect 5: botão "Conectar automaticamente" ligado ao fluxo atual e homologação com domínio real
 - [ ] Etapa 4.3: redes conectadas (Meta, Google, TikTok, LinkedIn), campanhas simplificadas e painel de KPIs
 - [ ] Etapa 4.4: homologação integrada da jornada
 - [ ] Slug da empresa acompanhar o domínio depois de configurado
