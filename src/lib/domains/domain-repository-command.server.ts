@@ -1,4 +1,4 @@
-import { OWNERSHIP_VALUE_PREFIX, ownershipRecordName } from "./site-address";
+import { OWNERSHIP_VALUE_PREFIX, ownershipRecordName } from "./ownership-record";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type {
   DomainActivationStatus,

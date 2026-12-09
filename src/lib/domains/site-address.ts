@@ -1,15 +1,8 @@
-// Regra única do domínio próprio: nome do registro de verificação e endereço principal do site.
+// Regra única do domínio próprio: endereço principal do site (o registro de verificação está em ownership-record.ts).
 // O site fica em "www" porque o apontamento (CNAME) não é aceito na raiz na maioria dos provedores.
 import { normalizeDomainHostname } from "./domain-normalization";
 
-/** Prefixo do registro TXT que comprova a propriedade do domínio do cliente. */
-export const OWNERSHIP_RECORD_PREFIX = "_realone";
-/** Início do valor do registro TXT de propriedade. */
-export const OWNERSHIP_VALUE_PREFIX = "realone-domain-verification=";
-
-export function ownershipRecordName(hostname: string): string {
-  return `${OWNERSHIP_RECORD_PREFIX}.${hostname}`;
-}
+export { OWNERSHIP_RECORD_PREFIX, OWNERSHIP_VALUE_PREFIX, ownershipRecordName } from "./ownership-record";
 
 export interface SiteAddress {
   /** Endereço onde o site fica publicado. */
