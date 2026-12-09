@@ -5,6 +5,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Facebook, Instagram, Linkedin, Mail, MapPin, Menu, MessageCircle, Phone, Search, X, Youtube } from "lucide-react";
 import { readableOn, type SiteTemplateId } from "@/lib/site-templates/catalog";
 import type { SiteModel, SitePropertyCard } from "@/lib/site-templates/model";
+import { PLATFORM_ADDRESS_BASE } from "@/lib/domains/platform-address";
+import { PlatformMark } from "@/components/brand/PlatformBrand";
 import defaultHero from "@/assets/hero.jpg";
 import sample1 from "@/assets/property-1.jpg";
 import sample2 from "@/assets/property-2.jpg";
@@ -482,7 +484,12 @@ export function TemplateFooter({ model }: { model: SiteModel }) {
       <div className="border-t border-(--rt-line)">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-(--rt-muted)">
           <span>© {new Date().getFullYear()} {model.name}{model.creci ? ` · CRECI ${model.creci}` : ""}</span>
-          <SiteLink model={model} to="/auth" className="transition hover:opacity-70">Acesso da equipe</SiteLink>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <SiteLink model={model} to={`https://${PLATFORM_ADDRESS_BASE}`} label="Tecnologia Real One" className="inline-flex items-center gap-1.5 transition hover:opacity-70">
+              <span>Tecnologia</span><PlatformMark className="size-4" /><span className="font-semibold">Real One</span>
+            </SiteLink>
+            <SiteLink model={model} to="/auth" className="transition hover:opacity-70">Acesso da equipe</SiteLink>
+          </span>
         </div>
       </div>
     </footer>

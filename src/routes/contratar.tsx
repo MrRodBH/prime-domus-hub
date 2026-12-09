@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { PlatformBrand } from "@/components/brand/PlatformBrand";
+import { PlatformBrand, PlatformSignature } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -100,7 +100,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="mx-auto max-w-6xl px-6 py-12">{children}</main>
       <footer className="mx-auto max-w-6xl px-6 py-10 text-sm text-muted-foreground">
-        Real One — plataforma de gestão e tecnologia com IA para imobiliárias.
+        <PlatformSignature />
       </footer>
     </div>
   );

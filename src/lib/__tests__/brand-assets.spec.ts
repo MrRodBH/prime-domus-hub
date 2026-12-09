@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { PLATFORM_NAME, PLATFORM_FAVICON, TENANT_FAVICON, tenantLoginBranding, publicTenantFavicon, tenantPresentationFavicon } from '../brand-assets';
 
 assert.equal(PLATFORM_NAME, 'Real One');
-assert.equal(PLATFORM_FAVICON, '/brand/realone-favicon.svg');
+assert.equal(PLATFORM_FAVICON, '/brand/realone-favicon.png');
 const rmPrimeId = '9664d189-4a12-4caa-8243-dc73383447e6';
 assert.equal(publicTenantFavicon(rmPrimeId, null), '/brand/rmprime-favicon.png');
 assert.equal(publicTenantFavicon(rmPrimeId, '/published/new-mark.png'), '/published/new-mark.png');

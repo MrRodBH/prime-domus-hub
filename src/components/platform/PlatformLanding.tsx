@@ -14,7 +14,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { PlatformBrand } from "@/components/brand/PlatformBrand";
+import { PlatformBrand, PlatformSignature } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
 import { PLATFORM_FEATURES } from "@/lib/platform-landing";
 
@@ -116,7 +116,7 @@ export function PlatformLanding() {
       </main>
 
       <footer className="mx-auto max-w-6xl px-6 py-10 text-sm text-muted-foreground">
-        Real One — plataforma de gestão e tecnologia com IA para imobiliárias.
+        <PlatformSignature />
       </footer>
     </div>
   );

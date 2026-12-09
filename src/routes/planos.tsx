@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { PlatformBrand } from "@/components/brand/PlatformBrand";
+import { PlatformBrand, PlatformSignature } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
 import { PLATFORM_PUBLIC_ORIGIN } from "@/lib/platform-landing";
 import { formatMonthlyPrice, PLANS_PATH, type PublicPlan } from "@/lib/public-plans";
@@ -61,7 +61,7 @@ function PlansShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="mx-auto max-w-6xl px-6 py-16">{children}</main>
       <footer className="mx-auto max-w-6xl px-6 py-10 text-sm text-muted-foreground">
-        Real One — plataforma de gestão e tecnologia com IA para imobiliárias.
+        <PlatformSignature />
       </footer>
     </div>
   );

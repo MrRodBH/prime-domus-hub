@@ -1,5 +1,5 @@
 export const PLATFORM_NAME = 'Real One';
-export const PLATFORM_FAVICON = '/brand/realone-favicon.svg';
+export const PLATFORM_FAVICON = '/brand/realone-favicon.png';
 export const TENANT_FAVICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#123f47"/><path d="M6 15L16 6l10 9v12h-8v-8h-4v8H6z" fill="#fff"/></svg>');
 
 export interface TenantLoginBranding { name: string; faviconUrl: string; logoUrl: string | null }
