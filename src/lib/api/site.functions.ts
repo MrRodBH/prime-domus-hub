@@ -1,8 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type { Json } from "@/integrations/supabase/types";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
-import { requirePublicTenantFromRequest, resolvePublicTenantFromRequest } from "@/lib/tenant.server";
+import { PublicTenantResolutionError } from "@/lib/public-tenant-resolution-error";
+import { shouldShowUnreservedPlatformAddress } from "@/lib/domains/platform-address";
+import { requirePublicTenantFromRequest, resolvePublicHostAuthority, resolvePublicTenantFromRequest } from "@/lib/tenant.server";
 import {
   normalizePublicEmbedUrl,
   normalizePublicNavigationUrl,
@@ -374,11 +377,19 @@ export const obterSiteSettings = createServerFn({ method: "GET" }).handler(async
 
 export type PublicSiteState =
   | { status: "published"; settings: SiteSettings }
-  | { status: "pending"; siteName: string };
+  | { status: "pending"; siteName: string }
+  | { status: "unreserved" };
 
-/** Public website entry: a company that has not published yet gets the waiting page, not an error. */
+/** Public website entry: pending companies wait; unreserved ready addresses get a friendly platform page. */
 export const obterSitePublico = createServerFn({ method: "GET" }).handler(async (): Promise<PublicSiteState> => {
-  const tenant = await requirePublicTenantFromRequest();
+  const tenant = await resolvePublicTenantFromRequest();
+  if (!tenant) {
+    const authority = resolvePublicHostAuthority(getRequestHeader("host"));
+    if (authority.kind === "domain" && shouldShowUnreservedPlatformAddress(authority.domain, false)) {
+      return { status: "unreserved" };
+    }
+    throw new PublicTenantResolutionError();
+  }
   let published: Awaited<ReturnType<typeof loadPublishedConfigurationForTenant>>;
   try {
     published = await loadPublishedConfigurationForTenant(tenant.id);

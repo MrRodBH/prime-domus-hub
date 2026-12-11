@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isValidPlatformLabel, PLATFORM_ADDRESS_LIVE, platformHostname, platformLabelFrom, platformLabelFromHost, suggestPlatformLabels } from "../../src/lib/domains/platform-address";
+import { isValidPlatformLabel, PLATFORM_ADDRESS_LIVE, platformHostname, platformLabelFrom, platformLabelFromHost, shouldShowUnreservedPlatformAddress, suggestPlatformLabels } from "../../src/lib/domains/platform-address";
 import { selectExactlyOnePlatformAddress } from "../../src/lib/tenant.server";
 
 test("o endereço pronto está liberado depois da homologação da infraestrutura", () => {
@@ -30,6 +30,15 @@ test("só um nome simples antes da base é endereço de cliente", () => {
   expect(platformLabelFromHost("a.xyz.realone.com.br")).toBeNull();
   expect(platformLabelFromHost("xyz.realone.com.br.evil.com")).toBeNull();
   expect(platformLabelFromHost("xn--abc.realone.com.br")).toBeNull();
+});
+
+test("só um endereço pronto válido e sem empresa reservada mostra a página amigável", () => {
+  expect(shouldShowUnreservedPlatformAddress("xyz.realone.com.br", false)).toBe(true);
+  expect(shouldShowUnreservedPlatformAddress("xyz.realone.com.br", true)).toBe(false);
+  expect(shouldShowUnreservedPlatformAddress("realone.com.br", false)).toBe(false);
+  expect(shouldShowUnreservedPlatformAddress("www.realone.com.br", false)).toBe(false);
+  expect(shouldShowUnreservedPlatformAddress("imobiliaria.com.br", false)).toBe(false);
+  expect(shouldShowUnreservedPlatformAddress(null, false)).toBe(false);
 });
 
 test("a empresa do endereço pronto vem do registro do servidor, e só quando é exatamente uma", () => {

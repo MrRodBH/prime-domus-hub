@@ -262,7 +262,7 @@ export const specs: Array<{ name: string; run: () => Promise<void> }> = [
         "utf8",
       );
 
-      assert(root.includes("loader: async ({ location })"), "root loader receives exact pathname");
+      assert(root.includes("loader: async ({ location, context })"), "root loader receives exact pathname and shared query context");
       assert(
         root.includes("loadRequiredPublicRootDataForPath(\n      location.pathname"),
         "root delegates pathname policy",

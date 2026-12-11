@@ -40,6 +40,11 @@ export function platformLabelFromHost(host: string): string | null {
   return isValidPlatformLabel(label) ? label : null;
 }
 
+/** A friendly availability page is valid only for an unresolved, well-formed ready address. */
+export function shouldShowUnreservedPlatformAddress(host: string | null, tenantResolved: boolean): boolean {
+  return !tenantResolved && host !== null && platformLabelFromHost(host) !== null;
+}
+
 /** Alternativas quando o nome já está em uso, na ordem em que são oferecidas. */
 export function suggestPlatformLabels(label: string, year: number): string[] {
   const yy = String(year % 100).padStart(2, "0");
