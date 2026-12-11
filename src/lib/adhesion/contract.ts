@@ -2,10 +2,11 @@
 // that stores the accepted text, so both always show the same words (client-safe).
 import { formatMonthlyPrice, type PublicPlan } from "@/lib/public-plans";
 import { formatCep, formatCnpj, formatCpf, formatPhone } from "./documents";
+import { planFeaturesWithoutAddress, siteAddressClause } from "@/lib/plan-site-address";
 import type { AdhesionInput } from "./schema";
 
 /** Bump on every wording change: accepted records keep the version they agreed to. */
-export const CONTRACT_VERSION = "2026-12-07.1";
+export const CONTRACT_VERSION = "2026-12-11.1";
 
 /** Owner-supplied identity and commitments of the contracted party. */
 export const CONTRACTOR = {
@@ -56,7 +57,8 @@ export function renderContract(party: ContractParty, plan: PublicPlan): Contract
   const price = plan.monthlyPriceCents
     ? `${formatMonthlyPrice(plan.monthlyPriceCents)} por mês`
     : "o valor mensal informado na página de planos";
-  const features = plan.features.length > 0 ? plan.features.join(", ") : "os recursos da plataforma";
+  const included = planFeaturesWithoutAddress(plan);
+  const features = included.length > 0 ? included.join(", ") : "os recursos da plataforma";
   return {
     title: `Termo de Adesão e Contrato de Licença de Uso da Plataforma ${product}`,
     version: CONTRACT_VERSION,
@@ -71,6 +73,7 @@ export function renderContract(party: ContractParty, plan: PublicPlan): Contract
           `1.1. A CONTRATADA concede à CONTRATANTE licença de uso da plataforma ${product}, oferecida como serviço pela internet, não exclusiva e intransferível, durante a vigência deste contrato.`,
           `1.2. Plano contratado: ${plan.name}, com ${describePlan(plan)}.`,
           `1.3. Recursos incluídos: ${features}.`,
+          siteAddressClause(plan),
         ],
       },
       {

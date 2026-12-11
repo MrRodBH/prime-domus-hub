@@ -13,7 +13,7 @@ test("plataforma sem tenant apresenta o Real One com IA", () => {
   expect(seo.title).toBe(PLATFORM_TITLE);
   expect(seo.description).toContain("IA");
   for (const recurso of [
-    "site e domínio próprios",
+    "site pronto",
     "CMS",
     "cadastro de imóveis",
     "portais",

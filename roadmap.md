@@ -96,3 +96,10 @@
 - [ ] Slug da empresa acompanhar o domínio depois de configurado
 - [x] Tela de domínio: termos técnicos removidos do cartão do domínio
 - [x] Tela de domínio: prefixo antigo `_rm-prime` trocado por `_realone`
+
+## Endereço do site por plano (2026-12-11)
+- [x] Página de planos, resumo da contratação e contrato (cláusula 1.4, versão 2026-12-11.1) informam endereço pronto x domínio próprio — conferido no navegador (computador e celular)
+- [x] Plano Básico sem "Domínio próprio"; servidor recusa novo domínio próprio em plano sem o recurso — conferido contra a empresa real
+- [x] Painel: Configurações › Domínio conforme o plano; pedido de domínio próprio vai ao suporte
+- [ ] Conferir a tela do painel com login de administrador da empresa (aguarda o owner abrir após publicar)
+- [ ] Plano Avançado ainda sem preço de cobrança: não pode ser contratado até ser ligado ao Stripe

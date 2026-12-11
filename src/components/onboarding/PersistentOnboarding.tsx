@@ -525,6 +525,9 @@ function PlanForm({
         </div>
         <fieldset>
           <legend className="mb-2 font-medium">Recursos incluídos</legend>
+          <p className="mb-2 text-xs text-muted-foreground">
+            “Domínio próprio” marcado: o plano permite conectar o domínio do cliente, com configuração feita pelo suporte. Desmarcado: o plano oferece somente o endereço pronto. Vale na página de planos, no contrato e no painel do cliente.
+          </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {planFeatures.map((feature) => (
               <label key={feature} className="flex gap-2 text-sm">

@@ -86,3 +86,10 @@ The owner supplied the finished Real One brand (horizontal logo and symbol) and 
 
 ## Owner request — Cloudflare-specific domain guidance (2026-12-09)
 The owner marked the generic “Endereço sem www” footer as confusing because the provider had already been identified as Cloudflare. This authorizes a narrow presentation correction in Configurações › Domínio: after that identification, the existing domain card shows the exact Cloudflare path and copyable values for the www CNAME, the reserved proxied A record at the root, and a Redirect Rule from the root to www. Other providers retain the generic instructions; domain state, authorization, DNS writes, menus and theme are unchanged. The values follow Cloudflare’s official root-to-www redirect documentation. Verified with the actual component at desktop/mobile widths, clipboard copy, domain/panel tests and typecheck; the sandbox cannot perform the real public DNS lookup.
+
+## 2026-12-11 — Endereço do site por plano (owner)
+
+Decisão: o endereço pronto (`nome.realone.com.br`) existe em todos os planos; domínio próprio só nos planos cujo cadastro marca o recurso "Domínio próprio", sempre configurado pelo suporte. Formato de subpasta descartado.
+Consultados: AGENTS.md, memórias de plano, contratação e preservação, TENANT_ROUTER_WORKER.md. Evidência reutilizada e reconfirmada: endereço pronto reservado abre no site publicado (HTTP 200 em `/`, `/imoveis` e `/auth`, 2026-12-11, reserva temporária removida).
+Apresentação aprovada: bloco "Endereço do site" em cada plano de `/planos` e no resumo de `/contratar`; cláusula 1.4 do contrato (versão 2026-12-11.1); em Configurações › Domínio, plano sem o recurso mostra o cartão informativo com "Ver planos com domínio próprio" e "Falar com o suporte"; plano com o recurso mostra "Pedir a conexão ao suporte" e a área técnica recolhida. Domínios cadastrados antes da regra continuam acompanháveis e removíveis.
+Menor lacuna: tela do painel não aberta com sessão de administrador da empresa nesta entrega (conta da plataforma não entra no painel de empresa); regra do servidor conferida contra a empresa real do plano Básico.

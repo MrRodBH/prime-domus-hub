@@ -20,6 +20,7 @@ import { DomainError, toSafeDomainError } from "@/lib/domains/domain-errors";
 import { getDomainProviderIdentityBinding } from "@/lib/domains/domain-repository-provider.server";
 import { verifyDomainOwnership } from "@/lib/domains/domain-ownership-verification.server";
 import { resolveSiteAddress } from "@/lib/domains/site-address";
+import { assertTenantOwnDomainPlan } from "@/lib/plan-site-address.server";
 
 // O endereço principal fica sempre em "www" quando o cliente informa o domínio sem subendereço.
 function enderecoPrincipal(hostname: string): string {
@@ -98,6 +99,8 @@ export const requestTenantDomain = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => requestSchema.parse(data))
   .handler(async ({ context, data }) => {
     const authority = await authorizeTenantDomainOperation(trusted(context), "request");
+    // Domínio próprio só nos planos que o incluem; a regra vale no servidor, não só na tela.
+    await assertTenantOwnDomainPlan(authority.tenantId);
     let domain = await createTenantDomainRequest({
       authority,
       hostname: data.hostnameKind === "canonical" ? enderecoPrincipal(data.hostname) : data.hostname,
@@ -187,6 +190,8 @@ export const requestDomainReplacement = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => replacementSchema.parse(data))
   .handler(async ({ context, data }) => {
     const authority = await authorizeTenantDomainOperation(trusted(context), "request");
+    // Domínio próprio só nos planos que o incluem; a regra vale no servidor, não só na tela.
+    await assertTenantOwnDomainPlan(authority.tenantId);
     let domain = await createTenantDomainRequest({
       authority,
       hostname: enderecoPrincipal(data.hostname),

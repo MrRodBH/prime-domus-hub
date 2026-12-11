@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CONTRACT_VERSION, renderContract } from "@/lib/adhesion/contract";
+import { siteAddressOffer } from "@/lib/plan-site-address";
 import {
   BRAZILIAN_STATES,
   formatCep,
@@ -156,6 +157,7 @@ function PlanSummary({ plan }: { plan: PublicPlan }) {
     plan.photoLimit ? `Até ${plan.photoLimit} fotos por imóvel` : null,
     plan.videoPolicy,
   ].filter((item): item is string => Boolean(item));
+  const address = siteAddressOffer(plan);
   return (
     <aside className="h-fit rounded-2xl border border-border bg-card p-6 lg:sticky lg:top-6">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -173,6 +175,13 @@ function PlanSummary({ plan }: { plan: PublicPlan }) {
           <li key={item}>{item}</li>
         ))}
       </ul>
+      <div className="mt-5 border-t border-border pt-5 text-sm">
+        <p className="font-semibold">Endereço do site</p>
+        <p className="mt-2 [overflow-wrap:anywhere]">{address.ready}</p>
+        <p className={`mt-2 [overflow-wrap:anywhere] ${address.ownDomainIncluded ? "" : "text-muted-foreground"}`}>
+          {address.ownDomain}
+        </p>
+      </div>
       <Button asChild variant="link" className="mt-4 h-auto p-0">
         <Link to="/planos">Trocar de plano</Link>
       </Button>

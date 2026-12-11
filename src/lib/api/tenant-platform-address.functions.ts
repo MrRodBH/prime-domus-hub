@@ -2,9 +2,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
+import { readTenantOwnDomainPlan } from "@/lib/plan-site-address.server";
 import { isValidPlatformLabel, PLATFORM_ADDRESS_BASE, PLATFORM_ADDRESS_LIVE, platformLabelFrom, suggestPlatformLabels } from "@/lib/domains/platform-address";
 
-export interface EnderecoProntoDto { base: string; atual: string | null; sugestao: string; ehAdmin: boolean; noAr: boolean }
+/** dominioProprio: incluido = o plano em vigor permite; cadastrados = domínios próprios ainda não removidos. */
+export interface EnderecoProntoDto { base: string; atual: string | null; sugestao: string; ehAdmin: boolean; noAr: boolean; dominioProprio: { incluido: boolean; plano: string | null; cadastrados: number } }
 export interface DisponibilidadeDto { nome: string; disponivel: boolean; alternativas: string[] }
 
 const nomeSchema = z.object({ nome: z.string().trim().min(2).max(80) });
@@ -36,15 +38,18 @@ export const obterEnderecoPronto = createServerFn({ method: "GET" })
   .middleware([requireTenant])
   .handler(async ({ context }): Promise<EnderecoProntoDto> => {
     const { db, tenantId, ehAdmin } = await acesso(context);
-    const [atual, cadastro, empresa] = await Promise.all([
+    const [atual, cadastro, empresa, plano, dominios] = await Promise.all([
       db.from("tenant_platform_addresses").select("label").eq("tenant_id", tenantId).maybeSingle(),
       db.from("tenant_cadastro").select("trade_name").eq("tenant_id", tenantId).maybeSingle(),
       db.from("tenants").select("nome").eq("id", tenantId).maybeSingle(),
+      readTenantOwnDomainPlan(tenantId),
+      db.from("tenant_domains").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId).neq("status", "revoked"),
     ]);
     const nome = (typeof cadastro.data?.trade_name === "string" && cadastro.data.trade_name.trim()) || empresa.data?.nome || "";
     return {
       base: PLATFORM_ADDRESS_BASE, atual: atual.data?.label ?? null, sugestao: nome, ehAdmin,
       noAr: PLATFORM_ADDRESS_LIVE,
+      dominioProprio: { incluido: plano.ownDomain, plano: plano.planName, cadastrados: dominios.count ?? 0 },
     };
   });
 

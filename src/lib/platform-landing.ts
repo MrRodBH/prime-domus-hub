@@ -1,5 +1,5 @@
-// Public Real One presentation page. Features mirror the "Recursos incluídos"
-// offered in every commercial plan; no prices, metrics or customer claims here.
+// Public Real One presentation page. Features mirror the "Recursos incluídos" of the
+// commercial plans (own domain depends on the plan); no prices, metrics or customer claims here.
 
 export const PLATFORM_LANDING_PATH = "/plataforma";
 export const PLATFORM_PUBLIC_ORIGIN = "https://realone.com.br";
@@ -17,7 +17,7 @@ export const PLATFORM_DEVICE_ACCESS = {
 export const PLATFORM_FEATURES: readonly PlatformFeature[] = [
   { name: "Acesso em qualquer dispositivo", summary: PLATFORM_DEVICE_ACCESS.officialAnswer },
   { name: "Website", summary: "Site da imobiliária com catálogo de imóveis, pronto para divulgar." },
-  { name: "Domínio próprio", summary: "O site no endereço da sua marca, com certificado de segurança." },
+  { name: "Endereço do site", summary: "Endereço pronto (suaimobiliaria.realone.com.br) em todos os planos, no ar na hora. Domínio próprio nos planos que o incluem, configurado pelo nosso suporte." },
   { name: "CMS", summary: "Textos, páginas e blog editados pela sua equipe, sem depender de terceiros." },
   { name: "Cadastro de imóveis", summary: "Fichas completas, fotos ordenadas, destaques e vídeo por link." },
   { name: "Portais imobiliários", summary: "Imóveis organizados para publicação nos portais do mercado." },

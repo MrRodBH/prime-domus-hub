@@ -1,16 +1,17 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { PlatformBrand, PlatformSignature } from "@/components/brand/PlatformBrand";
 import { Button } from "@/components/ui/button";
 import { PLATFORM_PUBLIC_ORIGIN } from "@/lib/platform-landing";
 import { formatMonthlyPrice, PLANS_PATH, type PublicPlan } from "@/lib/public-plans";
 import { publicPlansQuery } from "@/lib/public-plans-query";
+import { planFeaturesWithoutAddress, planHasOwnDomain, siteAddressOffer } from "@/lib/plan-site-address";
 import { PlatformFaq } from "@/components/platform/PlatformFaq";
 
 const TITLE = "Planos Real One — Plataforma com IA para Imobiliárias";
 const DESCRIPTION =
-  "Conheça os planos do Real One: site e domínio próprios, cadastro de imóveis, CRM, campanhas e indicadores com IA para a sua imobiliária.";
+  "Conheça os planos do Real One: site com endereço pronto, cadastro de imóveis, CRM, campanhas e indicadores com IA para a sua imobiliária.";
 const PAGE_URL = `${PLATFORM_PUBLIC_ORIGIN}${PLANS_PATH}`;
 
 
@@ -88,6 +89,7 @@ function PlansError({ reset }: ErrorComponentProps) {
 
 function PlansPage() {
   const { data: plans } = useSuspenseQuery(publicPlansQuery);
+  const comDominio = plans.find(planHasOwnDomain);
   return (
     <PlansShell>
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -97,7 +99,9 @@ function PlansPage() {
         Escolha o plano da sua imobiliária
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-        Todos os planos incluem os recursos da plataforma. O que muda é o tamanho da operação.
+        Todos os planos incluem os recursos da plataforma e um endereço pronto para o site, no ar na
+        hora. O que muda é o tamanho da operação e o domínio próprio
+        {comDominio ? `, disponível a partir do plano ${comDominio.name} com configuração feita pelo nosso suporte` : ""}.
       </p>
       {plans.length === 0 ? (
         <p className="mt-12 rounded-xl border border-border bg-card p-8 text-muted-foreground">
@@ -122,6 +126,8 @@ function PlanCard({ plan }: { plan: PublicPlan }) {
     plan.photoLimit ? `Até ${plan.photoLimit} fotos por imóvel` : null,
     plan.videoPolicy,
   ].filter((item): item is string => Boolean(item));
+  const address = siteAddressOffer(plan);
+  const features = planFeaturesWithoutAddress(plan);
   return (
     <li className="flex flex-col rounded-2xl border border-border bg-card p-7">
       <h2 className="text-2xl font-bold">{plan.name}</h2>
@@ -139,9 +145,26 @@ function PlanCard({ plan }: { plan: PublicPlan }) {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      {plan.features.length > 0 ? (
-        <ul className="mt-6 flex-1 space-y-2 text-sm text-muted-foreground">
-          {plan.features.map((feature) => (
+      <div className="mt-6 border-t border-border pt-6 text-sm">
+        <h3 className="font-semibold">Endereço do site</h3>
+        <ul className="mt-2 space-y-2">
+          <li className="flex gap-2">
+            <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">{address.ready}</span>
+          </li>
+          <li className={`flex gap-2 ${address.ownDomainIncluded ? "" : "text-muted-foreground"}`}>
+            {address.ownDomainIncluded ? (
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground" />
+            ) : (
+              <Minus aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            )}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{address.ownDomain}</span>
+          </li>
+        </ul>
+      </div>
+      {features.length > 0 ? (
+        <ul className="mt-6 flex-1 space-y-2 border-t border-border pt-6 text-sm text-muted-foreground">
+          {features.map((feature) => (
             <li key={feature} className="flex gap-2">
               <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground" />
               {feature}

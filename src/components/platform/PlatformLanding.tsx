@@ -20,7 +20,7 @@ import { PLATFORM_FEATURES } from "@/lib/platform-landing";
 
 const FEATURE_ICONS: Record<string, LucideIcon> = {
   Website: Globe,
-  "Domínio próprio": Link2,
+  "Endereço do site": Link2,
   CMS: FileText,
   "Cadastro de imóveis": Home,
   "Portais imobiliários": Network,
@@ -54,7 +54,7 @@ export function PlatformLanding() {
               Gestão e tecnologia com IA para a sua imobiliária
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-background/80">
-              Site e domínio próprios, cadastro de imóveis, CRM, campanhas e indicadores com
+              Site com endereço pronto, cadastro de imóveis, CRM, campanhas e indicadores com
               inteligência artificial — tudo em uma única plataforma.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
