@@ -80,7 +80,8 @@ assert(defaults.domain_activation_state === "pending_DCA01", "domain activation 
 assert(defaults.cloudflare_mode === "HYBRID_pending_DCA01", "Cloudflare model must remain HYBRID pending DCA-01");
 assert(defaults.billing_activation_state === "pending_BCA01", "billing must remain pending BCA-01");
 assert(defaults.final_visual_refinement === "pending_PRM3", "visual refinement must remain pending PR-M3");
-assert(defaults.primary_color === "#0f3d44", "registry must materialize explicit defaults");
+// Defaults follow the first template's palette (site-templates catalog), so an untouched site is coherent.
+assert(defaults.primary_color === "#27272a" && defaults.website_theme === "minimalista" && defaults.website_palette === "grafite", "registry must materialize explicit defaults");
 
 const valid = normalizeConfigurationSnapshot({
   trade_name: "Tenant Example",

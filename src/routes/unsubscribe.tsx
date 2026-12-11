@@ -8,7 +8,7 @@ export const Route = createFileRoute("/unsubscribe")({
   }),
   head: () => ({
     meta: [
-      { title: "Cancelar inscrição — RM Prime Imóveis" },
+      { title: "Cancelar inscrição" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -72,7 +72,7 @@ function UnsubscribePage() {
           Cancelar inscrição
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          RM Prime Imóveis
+          Cancelar inscrição
         </p>
 
         <div className="mt-6 text-sm text-foreground">
@@ -97,7 +97,7 @@ function UnsubscribePage() {
           )}
           {state.kind === "success" && (
             <p className="text-green-600">
-              Pronto. Você não receberá mais e-mails da RM Prime Imóveis.
+              Pronto. Você não receberá mais e-mails desta lista.
             </p>
           )}
           {state.kind === "error" && (

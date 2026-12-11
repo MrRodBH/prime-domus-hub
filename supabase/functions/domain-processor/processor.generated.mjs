@@ -1,11 +1,6 @@
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn, res, err) => function __init() {
-  if (err) throw err[0];
-  try {
-    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
-  }
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
 
 // edge:managed-client
@@ -65,7 +60,8 @@ function sanitizeDomainObject(value) {
 }
 function toSafeDomainError(error) {
   if (error instanceof DomainError) return error;
-  const message = error instanceof Error ? error.message : "Unknown domain operation error";
+  const raw = error;
+  const message = error instanceof Error ? error.message : typeof raw?.message === "string" && raw.message ? raw.message : "Unknown domain operation error";
   return new DomainError("domain_provider_unavailable", message, {
     retryable: true,
     safeDetail: {
@@ -11090,6 +11086,20 @@ async function markDomainProviderClaimAmbiguous(input) {
   if (error) throw toDca02RpcError(error);
   return singleRpcBinding(data, "Ambiguous provider claim did not resolve exactly once");
 }
+async function reclaimAbsentDomainProviderBinding(input) {
+  const { data, error } = await db3.rpc("dca02_reclaim_absent_domain_provider_binding", {
+    _tenant_id: input.domain.tenantId,
+    _domain_id: input.domain.id,
+    _expected_generation: input.domain.generation,
+    _expected_lock_version: input.domain.lockVersion,
+    _provider_account_id: input.providerAccountId,
+    _zone_id: input.zoneId,
+    _absent_custom_hostname_id: input.absentCustomHostnameId,
+    _provisioning_key: input.provisioningKey
+  });
+  if (error) throw toDca02RpcError(error);
+  return singleRpcBinding(data, "Provider reclaim did not resolve exactly once");
+}
 async function releaseDomainProviderClaim(input) {
   const { data, error } = await db3.rpc("dca02_release_domain_provider_claim", {
     _tenant_id: input.domain.tenantId,
@@ -11376,22 +11386,27 @@ function createCloudflareAdapter(runtimeEnv = {}) {
       }
       return mapObservation(result);
     },
-    async observeCustomHostname(input) {
+    async findBoundCustomHostname(input) {
       const result = await getCustomHostnameById({
         provider: input.provider,
         customHostnameId: input.expectedCustomHostnameId,
         runtimeEnv
       });
-      if (!result) {
-        throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
-          safeDetail: { customHostnameId: input.expectedCustomHostnameId }
-        });
-      }
+      if (!result) return null;
       if (result.id !== input.expectedCustomHostnameId) {
         throw new DomainError("domain_provider_configuration_invalid", "Cloudflare object id differs from the server-bound provider identity");
       }
       assertExistingObjectOwnedByDomain(result, input.domain);
       return mapObservation(result);
+    },
+    async observeCustomHostname(input) {
+      const observation = await this.findBoundCustomHostname(input);
+      if (!observation) {
+        throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
+          safeDetail: { customHostnameId: input.expectedCustomHostnameId }
+        });
+      }
+      return observation;
     },
     async removeCustomHostname(input) {
       const existing = await getCustomHostnameById({
@@ -11692,6 +11707,9 @@ async function observeDomainRouting(domain, siblings, env, probe = pinnedHttpsPr
 }
 
 // src/lib/domains/domain-reconciliation.server.ts
+function isProviderObjectSuperseded(binding) {
+  return binding.providerStatus === "moved" || binding.providerStatus === "deleted" || binding.sslStatus === "deleted";
+}
 async function buildCurrentGenerationEvidence(domain) {
   let normalizedHostnameValid = false;
   try {
@@ -11710,13 +11728,14 @@ async function buildCurrentGenerationEvidence(domain) {
     (row) => row.hostnameKind === "canonical" && row.generation === domain.generation && row.enabled && (row.status === "active" || domain.replacementOf !== null && row.incumbentDomainId !== null && row.status === "pending_ssl")
   ).length === 1;
   const metadata = domain.metadata;
+  const hostingEdgeVerified = !!binding && binding.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && isProviderObjectSuperseded(binding) && metadata.edge_routing_authority === "hosting_platform" && metadata.routing_verified_generation === domain.generation;
   return {
     normalizedHostnameValid,
     globalHostnameReservationValid,
     ownershipVerified: challenge?.status === "verified" && challenge.generation === domain.generation,
     requiredDnsObserved: metadata.required_dns_generation === domain.generation && metadata.required_dns_observed === true,
-    providerBindingConfirmed: binding?.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && binding.providerStatus === "active",
-    sslStatusActive: binding?.bindingState === "bound" && binding.sslStatus === "active",
+    providerBindingConfirmed: binding?.generation === domain.generation && binding.bindingState === "bound" && !!binding.customHostnameId && (binding.providerStatus === "active" || hostingEdgeVerified),
+    sslStatusActive: binding?.bindingState === "bound" && (binding.sslStatus === "active" || hostingEdgeVerified),
     canonicalOrAliasBindingValid,
     enabled: domain.enabled,
     reconciliationCurrentGenerationSuccess: metadata.last_reconciliation_generation === domain.generation && metadata.last_reconciliation_success === true && metadata.routing_verified_generation === domain.generation
@@ -11764,13 +11783,22 @@ async function reconcileDomain(input) {
   let routingVerified = false;
   if (binding?.bindingState === "bound" && binding.customHostnameId) {
     const observedBinding = await getDomainProviderIdentityBinding(current);
-    if (observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active") {
+    const providerServing = observedBinding?.providerStatus === "active" && observedBinding.sslStatus === "active";
+    const hostingEdge = !providerServing && !!observedBinding && isProviderObjectSuperseded(observedBinding);
+    if (providerServing || hostingEdge) {
       try {
-        await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
+        if (providerServing) await observeDomainDnsPlan(current, input.runtimeEnv ?? {});
         await observeDomainRouting(current, await listTenantDomains(current.tenantId), input.runtimeEnv ?? {});
         routingVerified = true;
+        current = await patchDomainMetadata({
+          domain: current,
+          patch: {
+            routing_verified_generation: current.generation,
+            edge_routing_authority: hostingEdge ? "hosting_platform" : "provider_binding"
+          }
+        });
       } catch (error) {
-        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, last_reconciliation_success: false } });
+        current = await patchDomainMetadata({ domain: current, patch: { routing_verified_generation: null, edge_routing_authority: null, last_reconciliation_success: false } });
         if (current.status === "active") await transitionTenantDomain({ authority: input.authority, domain: current, to: "degraded" });
         throw error;
       }
@@ -12121,41 +12149,45 @@ async function provisionProvider(job, domain, runtimeEnv) {
       safeDetail: { bindingId: binding.id }
     });
   }
+  const createOrAdopt = () => domain.executionMode === "api_automated" ? automatedProviderObservation({ job, domain, providerId: provider.id, providerZoneId: provider.zoneId, providerContext, runtimeEnv }) : manualProviderObservation({ job, domain, providerId: provider.id, providerZoneId: provider.zoneId, providerContext, runtimeEnv });
   if (binding.bindingState === "bound") {
     if (!binding.customHostnameId) {
       throw new DomainError("domain_provider_configuration_invalid", "Bound provider identity is missing its object id");
     }
-    observation = await createCloudflareAdapter(runtimeEnv).observeCustomHostname({
+    const existing = await createCloudflareAdapter(runtimeEnv).findBoundCustomHostname({
       provider: providerContext,
       domain,
       expectedCustomHostnameId: binding.customHostnameId
     });
-    await updateDomainProviderObservation({
-      domain,
-      providerAccountId: provider.id,
-      zoneId: provider.zoneId,
-      customHostnameId: binding.customHostnameId,
-      providerStatus: observation.status,
-      sslStatus: observation.sslStatus,
-      providerVersion: observation.version,
-      detail: providerObservationDetail(observation)
-    });
+    if (!existing && domain.executionMode !== "api_automated") {
+      throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
+        safeDetail: { customHostnameId: binding.customHostnameId }
+      });
+    }
+    if (existing) {
+      observation = existing;
+      await updateDomainProviderObservation({
+        domain,
+        providerAccountId: provider.id,
+        zoneId: provider.zoneId,
+        customHostnameId: binding.customHostnameId,
+        providerStatus: observation.status,
+        sslStatus: observation.sslStatus,
+        providerVersion: observation.version,
+        detail: providerObservationDetail(observation)
+      });
+    } else {
+      await reclaimAbsentDomainProviderBinding({
+        domain,
+        providerAccountId: provider.id,
+        zoneId: provider.zoneId,
+        absentCustomHostnameId: binding.customHostnameId,
+        provisioningKey: job.idempotencyKey
+      });
+      observation = await createOrAdopt();
+    }
   } else {
-    observation = domain.executionMode === "api_automated" ? await automatedProviderObservation({
-      job,
-      domain,
-      providerId: provider.id,
-      providerZoneId: provider.zoneId,
-      providerContext,
-      runtimeEnv
-    }) : await manualProviderObservation({
-      job,
-      domain,
-      providerId: provider.id,
-      providerZoneId: provider.zoneId,
-      providerContext,
-      runtimeEnv
-    });
+    observation = await createOrAdopt();
   }
   const transitioned = await transitionTenantDomain({
     authority: jobAuthority(job),

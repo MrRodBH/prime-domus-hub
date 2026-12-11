@@ -175,7 +175,7 @@ export function PersistentOnboarding({ currentView, onViewChange }: { currentVie
   function done(savedView: "plans" | "tenants") {
     if (savedView === "plans") setPlan(null);
     else setTenant(null);
-    setView("dashboard");
+    setView(savedView);
     setMessage("Cadastro salvo no banco. Ele estará disponível após novo login.");
     void client.invalidateQueries({ queryKey });
     void client.invalidateQueries({ queryKey: ["super-tenants"] });
@@ -289,7 +289,8 @@ export function PersistentOnboarding({ currentView, onViewChange }: { currentVie
                     {query.data.plans.map((p) => (
                       <tr className="border-t" key={p.id}>
                         <td className="p-2">
-                          {p.name}
+                          <span className="font-medium">{p.name}</span>
+                          <PlanSummary metadata={p.metadata} />
                         </td>
                         <td className="p-2">
                           {(
@@ -461,6 +462,8 @@ function PlanForm({
         status: f.get("status"),
         monthlyPriceCents: parsePlanPrice(String(f.get("price") ?? "")),
         propertyLimit: Number(f.get("limit")),
+        userLimit: Number(f.get("users")),
+        photoLimit: Number(f.get("photos")),
         features: f.getAll("features"),
         portal: String(values.portal ?? ""),
         productId: String(values.productId ?? ""),
@@ -489,9 +492,24 @@ function PlanForm({
           <Field
             name="limit"
             label="Limite de imóveis"
-            value={Number(values.propertyLimit ?? 0)}
+            value={Number(values.propertyLimit ?? (existing ? 0 : 50))}
             type="number"
           />
+          <Field
+            name="users"
+            label="Quantidade de usuários"
+            value={Number(values.userLimit ?? (existing ? 0 : 5))}
+            type="number"
+          />
+          <Field
+            name="photos"
+            label="Fotos por imóvel"
+            value={Number(values.photoLimit ?? 20)}
+            type="number"
+          />
+          <p className="text-sm text-muted-foreground sm:col-span-2">
+            Vídeo: 1 vídeo de até 1 minuto por imóvel, sempre por link do YouTube ou Vimeo (padrão em todos os planos; não armazenamos arquivos de vídeo).
+          </p>
           <label className={fieldClass}>
             Status
             <select
@@ -507,6 +525,9 @@ function PlanForm({
         </div>
         <fieldset>
           <legend className="mb-2 font-medium">Recursos incluídos</legend>
+          <p className="mb-2 text-xs text-muted-foreground">
+            “Domínio próprio” marcado: o plano permite conectar o domínio do cliente, com configuração feita pelo suporte. Desmarcado: o plano oferece somente o endereço pronto. Vale na página de planos, no contrato e no painel do cliente.
+          </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {planFeatures.map((feature) => (
               <label key={feature} className="flex gap-2 text-sm">
@@ -515,7 +536,7 @@ function PlanForm({
                   name="features"
                   value={feature}
                   defaultChecked={
-                    Array.isArray(values.features) && values.features.includes(feature)
+                    !existing || (Array.isArray(values.features) && values.features.includes(feature))
                   }
                 />
                 {feature}
@@ -643,5 +664,17 @@ function CompanyForm({
         </p>
       )}
     </form>
+  );
+}
+
+function PlanSummary({ metadata }: { metadata: PlanRow["metadata"] }) {
+  const v = object(metadata?.onboarding);
+  if (!Object.keys(v).length) return null;
+  const price = formatPlanPrice(Number(v["monthlyPriceCents"] ?? 0));
+  return (
+    <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+      <li>R$ {price}/mês · até {Number(v["propertyLimit"] ?? 0)} imóveis · até {Number(v["userLimit"] ?? 0)} usuários</li>
+      <li>{Number(v["photoLimit"] ?? 20)} fotos por imóvel · 1 vídeo de até 1 min por link (YouTube/Vimeo)</li>
+    </ul>
   );
 }

@@ -187,8 +187,8 @@ export const getSuperControlPlaneSnapshot = createServerFn({ method: "GET" })
       admin.from("tenant_portal_jobs").select("id, current_state", { count: "exact", head: false }).in("tenant_id", operationalIds).limit(5000),
       admin.from("tenant_marketing_connectors").select("id, channel_key, availability_state, verification_state, active").in("tenant_id", operationalIds).limit(5000),
       admin.from("tenant_marketing_ingestion_events").select("id, ingestion_state", { count: "exact", head: false }).in("tenant_id", operationalIds).gte("received_at", since7d).limit(5000),
-      admin.from("tenant_tracking_connectors").select("id, provider_key, availability_state, active").in("tenant_id", operationalIds).limit(5000),
-      admin.from("tenant_tracking_diagnostics").select("id, state", { count: "exact", head: false }).in("tenant_id", operationalIds).gte("created_at", since7d).limit(5000),
+      admin.from("tenant_tracking_connectors").select("id, provider_key, availability_state, enabled").in("tenant_id", operationalIds).limit(5000),
+      admin.from("tenant_tracking_diagnostics").select("id, diagnostic_state", { count: "exact", head: false }).in("tenant_id", operationalIds).gte("created_at", since7d).limit(5000),
       admin.from("audit_log").select("id", { count: "exact", head: true }).in("tenant_id", operationalIds).gte("created_at", since24h),
       admin.from("audit_log").select("id, tenant_id, user_id, action, entity, entity_id, created_at").in("tenant_id", operationalIds).order("created_at", { ascending: false }).limit(100),
       admin.from("platform_incidents").select("id, incident_key, scope, tenant_id, severity, status, title, summary, source, started_at, resolved_at, updated_at").or(`tenant_id.is.null,tenant_id.in.(${operationalIds.join(",")})`).order("started_at", { ascending: false }).limit(200),
@@ -322,7 +322,7 @@ export const getSuperControlPlaneSnapshot = createServerFn({ method: "GET" })
         marketingVerificationStates: groupCount((marketingConnectors.data ?? []) as Array<Record<string, unknown>>, "verification_state"),
         marketingIngestionStates7d: groupCount((marketingEvents.data ?? []) as Array<Record<string, unknown>>, "ingestion_state"),
         trackingProviderStates: groupCount((trackingConnectors.data ?? []) as Array<Record<string, unknown>>, "availability_state"),
-        trackingDiagnosticStates7d: groupCount((trackingDiagnostics.data ?? []) as Array<Record<string, unknown>>, "state"),
+        trackingDiagnosticStates7d: groupCount((trackingDiagnostics.data ?? []) as Array<Record<string, unknown>>, "diagnostic_state"),
       },
       operations: {
         registry: operationRegistry,
@@ -486,4 +486,156 @@ export const mutatePlatformSupportCase = createServerFn({ method: "POST" })
     });
     if (error) throw new Error("platform_support_mutation_failed");
     return toJson(result);
+  });
+
+export type SuperFinanceUsageTenant = {
+  id: string; nome: string; slug: string; status: string; createdAt: string;
+  planCode: string | null; planName: string | null; subscriptionStatus: string | null; monthlyAmountMinor: number | null;
+  imoveisAtivos: number; imoveisTotal: number; leads30d: number; corretoresAtivos: number; fotos: number; membros: number; maxFotosImovel: number; lastAccessAt: string | null;
+  limits: Record<string, number>; ia30d: number; health: import("@/lib/saas-health").Health;
+};
+export type SuperFinanceUsage = { generatedAt: string; tenants: SuperFinanceUsageTenant[]; plans: Array<{ code: string; name: string; status: string }> };
+
+export const getSuperFinanceUsage = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<SuperFinanceUsage> => {
+    await assertGlobalSuperAdmin(context);
+    return loadFinanceUsage();
+  });
+
+async function loadFinanceUsage(): Promise<SuperFinanceUsage> {
+    const admin = await adminClient();
+    const ids = await operationalTenantIds(admin);
+    const since30 = new Date(Date.now() - 30 * 86400_000).toISOString();
+    const [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros, ia] = await Promise.all([
+      admin.from("tenants").select("id, nome, slug, status, created_at, plano_codigo").in("id", ids),
+      admin.from("commercial_plans").select("id, code, name, status, metadata"),
+      admin.from("commercial_plan_prices").select("plan_id, unit_amount_minor, billing_interval, interval_count, status").eq("status", "active"),
+      admin.from("tenant_subscriptions").select("tenant_id, plan_id, status, created_at").in("tenant_id", ids).order("created_at", { ascending: false }),
+      admin.from("tenant_entitlements").select("tenant_id, entitlement_key, value_int").in("tenant_id", ids).not("value_int", "is", null),
+      admin.from("imoveis").select("tenant_id, status").in("tenant_id", ids).limit(20000),
+      admin.from("leads").select("tenant_id").in("tenant_id", ids).gte("created_at", since30).limit(20000),
+      admin.from("corretores").select("tenant_id, ativo").in("tenant_id", ids).limit(5000),
+      admin.from("imovel_imagens").select("tenant_id, imovel_id").in("tenant_id", ids).limit(50000),
+      admin.from("tenant_members").select("tenant_id, user_id, membership_status").in("tenant_id", ids).limit(5000),
+      admin.from("tenant_ai_usage").select("tenant_id").in("tenant_id", ids).gte("created_at", since30).limit(50000),
+    ]);
+    const lastSign = await lastSignInByUser(admin);
+    const { classifyTenantHealth, BASIC_PLAN_LIMITS } = await import("@/lib/saas-health");
+    for (const r of [tenants, plans, prices, subs, ents, imoveis, leads, corretores, fotos, membros, ia]) if (r.error) throw new Error("Não foi possível carregar financeiro e consumo.");
+    const planById = new Map((plans.data ?? []).map((p: any) => [p.id, p]));
+    const planByCode = new Map((plans.data ?? []).map((p: any) => [p.code, p]));
+    const monthly = new Map<string, number>();
+    for (const p of prices.data ?? []) {
+      const months = p.billing_interval === "year" ? 12 * (p.interval_count || 1) : p.billing_interval === "month" ? (p.interval_count || 1) : 0;
+      if (months && !monthly.has(p.plan_id)) monthly.set(p.plan_id, Math.round(p.unit_amount_minor / months));
+    }
+    const count = (rows: any[] | null, id: string, pred: (r: any) => boolean = () => true) => (rows ?? []).filter((r) => r.tenant_id === id && pred(r)).length;
+    const result = (tenants.data ?? []).map((t: any): SuperFinanceUsageTenant => {
+      const sub = (subs.data ?? []).find((s: any) => s.tenant_id === t.id);
+      const plan: any = sub ? planById.get(sub.plan_id) : planByCode.get(t.plano_codigo);
+      const limits: Record<string, number> = {};
+      for (const e of ents.data ?? []) if (e.tenant_id === t.id && e.value_int != null) limits[e.entitlement_key] = e.value_int;
+      const perImovel = new Map<string, number>();
+      for (const f of fotos.data ?? []) if (f.tenant_id === t.id) perImovel.set(f.imovel_id, (perImovel.get(f.imovel_id) ?? 0) + 1);
+      const maxFotosImovel = Math.max(0, ...perImovel.values());
+      const activeMembers = (membros.data ?? []).filter((m: any) => m.tenant_id === t.id && m.membership_status === "active");
+      const lastAccessAt = activeMembers.map((m: any) => lastSign.get(m.user_id)).filter(Boolean).sort().at(-1) ?? null;
+      const membrosAtivos = activeMembers.length;
+      const imoveisTotal = count(imoveis.data, t.id);
+      const pm: any = plan?.metadata?.onboarding ?? {};
+      const lim = { users: limits.max_users ?? (pm.userLimit > 0 ? pm.userLimit : BASIC_PLAN_LIMITS.users), properties: limits.max_properties ?? (pm.propertyLimit > 0 ? pm.propertyLimit : BASIC_PLAN_LIMITS.properties), photosPerProperty: limits.max_photos_per_property ?? (pm.photoLimit > 0 ? pm.photoLimit : BASIC_PLAN_LIMITS.photosPerProperty) };
+      const health = classifyTenantHealth({ status: t.status, subscriptionStatus: sub?.status ?? null, lastAccessAt, membros: membrosAtivos, imoveisTotal, maxFotosImovel }, Date.now(), lim);
+      return { maxFotosImovel, lastAccessAt, health,
+        id: t.id, nome: t.nome, slug: t.slug, status: t.status, createdAt: t.created_at,
+        planCode: plan?.code ?? t.plano_codigo ?? null, planName: plan?.name ?? null, subscriptionStatus: sub?.status ?? null,
+        monthlyAmountMinor: plan ? monthly.get(plan.id) ?? null : null,
+        imoveisAtivos: count(imoveis.data, t.id, (r) => r.status === "ativo"), imoveisTotal: count(imoveis.data, t.id),
+        leads30d: count(leads.data, t.id), corretoresAtivos: count(corretores.data, t.id, (r) => r.ativo),
+        fotos: count(fotos.data, t.id), membros: count(membros.data, t.id, (r) => r.membership_status === "active"), limits: { ...limits, max_users: lim.users, max_properties: lim.properties }, ia30d: count(ia.data, t.id),
+      };
+    });
+    return { generatedAt: new Date().toISOString(), tenants: result, plans: (plans.data ?? []).map((p: any) => ({ code: p.code, name: p.name, status: p.status })) };
+}
+
+export const getSuperLeadTrend = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertGlobalSuperAdmin(context);
+    const admin = await adminClient();
+    const ids = await operationalTenantIds(admin);
+    const since = new Date(Date.now() - 29 * 86400_000); since.setHours(0, 0, 0, 0);
+    const { data, error } = await admin.from("leads").select("created_at").in("tenant_id", ids).gte("created_at", since.toISOString()).limit(50000);
+    if (error) throw new Error("Não foi possível carregar a evolução de leads.");
+    const days: { dia: string; leads: number }[] = [];
+    for (let i = 0; i < 30; i++) { const d = new Date(since.getTime() + i * 86400_000); days.push({ dia: d.toISOString().slice(0, 10), leads: 0 }); }
+    for (const r of data ?? []) { const k = String(r.created_at).slice(0, 10); const d = days.find((x) => x.dia === k); if (d) d.leads++; }
+    return days;
+  });
+
+async function lastSignInByUser(admin: any) {
+  const map = new Map<string, string>();
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) break;
+    for (const u of data.users) if (u.last_sign_in_at) map.set(u.id, u.last_sign_in_at);
+    if (data.users.length < 1000) break;
+  }
+  return map;
+}
+
+export const generateSuperAiInsights = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertGlobalSuperAdmin(context);
+    const key = process.env.LOVABLE_API_KEY;
+    if (!key) throw new Error("A análise por IA precisa de ajuste de configuração.");
+    const usage = await loadFinanceUsage();
+    const t = usage.tenants;
+    const by = (n: string) => t.filter((x) => x.health.nivel === n).length;
+    const quota = (x: SuperFinanceUsageTenant) => {
+      const u = x.limits.max_users ?? 0, p = x.limits.max_properties ?? 0;
+      return { usuarios: `${x.membros} de ${u}`, usuariosPct: u ? Math.round((x.membros / u) * 100) : null, imoveis: `${x.imoveisTotal} de ${p}`, imoveisPct: p ? Math.round((x.imoveisTotal / p) * 100) : null };
+    };
+    const ativos = t.filter((x) => ["ativo", "active"].includes(x.status)).length;
+    const pctBase = (n: number) => (t.length ? Math.round((n / t.length) * 100) : 0);
+    const upgradeList = t.filter((x) => x.health.upgrade.length).sort((a, b) => Math.max(quota(b).usuariosPct ?? 0, quota(b).imoveisPct ?? 0) - Math.max(quota(a).usuariosPct ?? 0, quota(a).imoveisPct ?? 0));
+    const churnList = t.filter((x) => x.health.nivel === "risco").sort((a, b) => (b.health.diasSemAcesso ?? 9999) - (a.health.diasSemAcesso ?? 9999));
+    const resumoPlataforma = {
+      visaoGlobal: {
+        totalEmpresas: t.length, empresasAtivas: ativos,
+        saudaveis: by("saudavel"), saudaveisPct: pctBase(by("saudavel")), atencao: by("atencao"), risco: by("risco"), riscoPct: pctBase(by("risco")),
+        acessaramUltimos7Dias: t.filter((x) => x.health.diasSemAcesso != null && x.health.diasSemAcesso <= 7).length,
+        semAcessoHaMaisDe14Dias: t.filter((x) => x.health.diasSemAcesso == null || x.health.diasSemAcesso > 14).length,
+        emAtraso: t.filter((x) => x.subscriptionStatus === "past_due").length,
+        semAssinatura: t.filter((x) => !x.subscriptionStatus).length,
+        receitaMensalPrevistaCentavos: t.reduce((s, x) => s + (x.monthlyAmountMinor ?? 0), 0),
+        geracoesIa30d: t.reduce((s, x) => s + x.ia30d, 0),
+      },
+      // Somente quem atingiu >= 80% da cota TOTAL do plano (usuários ou imóveis da conta).
+      candidatasUpgrade: upgradeList.slice(0, 5).map((x) => ({ empresa: x.nome, plano: x.planName ?? x.planCode, ...quota(x) })),
+      totalCandidatasUpgrade: upgradeList.length,
+      // Somente quem está em risco (assinatura pendente, inativa ou sem acesso > 14 dias).
+      riscoChurn: churnList.slice(0, 5).map((x) => ({ empresa: x.nome, plano: x.planName ?? x.planCode, assinatura: x.subscriptionStatus, diasSemAcesso: x.health.diasSemAcesso, motivos: x.health.motivos })),
+      totalRiscoChurn: churnList.length,
+    };
+    const { z } = await import("zod");
+    const { campaignText } = await import("@/lib/rm-marketing/ai/campaign-text.server");
+    const schema = z.object({
+      resumo: z.string(),
+      insights: z.array(z.object({ tipo: z.enum(["churn", "upgrade", "acao"]), titulo: z.string(), detalhe: z.string() })),
+    });
+    const out = await campaignText(key, schema,
+      [
+        "Você é diretor de operações de um SaaS B2B para imobiliárias. Responda em português do Brasil, curto e executivo; o texto precisa continuar legível com 100 ou mais clientes.",
+        "Regras obrigatórias:",
+        "1. 'resumo': visão global em percentuais e totais (ex.: '85% da base está saudável; 2 clientes sem acesso há mais de 14 dias'). Nunca escreva 'a empresa' no singular.",
+        "2. Insight 'upgrade': use somente 'candidatasUpgrade' (clientes com 80% ou mais da cota TOTAL de usuários ou imóveis do plano). Cite sempre o nome do cliente e os números, ex.: 'Imobiliária X: 42 de 50 imóveis (84% da cota)'. Se a lista estiver vazia, gere um único insight dizendo 'Nenhum cliente próximo do teto do plano no momento.' Cite no máximo 3 nomes e resuma o restante pelo total.",
+        "3. Insight 'churn': use somente 'riscoChurn', sempre com o nome do cliente e o motivo (ex.: 'Cliente X sem acesso há 18 dias'). Se vazia, diga que nenhum cliente está em risco. No máximo 3 nomes; o restante pelo total.",
+        "4. Insight 'acao': ações operacionais concretas (contato preventivo, cobrança, oferta de plano superior) ligadas aos itens acima.",
+        "5. Proibido falar de fotos por imóvel, vídeos (são apenas links externos, sem custo) ou desempenho comercial das imobiliárias (imóveis ativos, leads, vendas).",
+        "6. Nunca invente números nem nomes; use apenas os dados enviados. Gere de 3 a 6 insights.",
+      ].join("\n"),
+      `Dados reais da plataforma:\n${JSON.stringify(resumoPlataforma)}`);
+    return { ...out, geradoEm: new Date().toISOString() };
   });

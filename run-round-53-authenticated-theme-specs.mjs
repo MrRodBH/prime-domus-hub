@@ -5,9 +5,9 @@ const read = p => readFileSync(p, "utf8");
 const built = await build({entryPoints:["src/lib/p0-homologation-entry.ts"],bundle:true,write:false,format:"esm"});
 const {resolveP0HomologationEntry: entry} = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString("base64")}`);
 for (const host of ["realone.com.br", "www.realone.com.br"]) {
- assert.equal(entry(`https://${host}/?old=demo`), `https://${host}/auth`);
- assert.equal(entry("http://internal/", host), `https://${host}/auth`);
- for (const path of ["/auth", "/super", "/demonstracao", "/demonstracao/"]) assert.equal(entry(`https://${host}${path}`), null);
+ assert.equal(entry(`https://${host}/?old=demo`), `https://${host}/plataforma`);
+ assert.equal(entry("http://internal/", host), `https://${host}/plataforma`);
+ for (const path of ["/auth", "/plataforma", "/super", "/demonstracao", "/demonstracao/"]) assert.equal(entry(`https://${host}${path}`), null);
 }
 assert.equal(entry("https://rmprimeimoveis.com.br/"), null);
 assert.equal(entry("https://realone.com.br/", "tenant.example.invalid"), null);

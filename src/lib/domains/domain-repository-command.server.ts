@@ -1,3 +1,4 @@
+import { OWNERSHIP_VALUE_PREFIX, ownershipRecordName } from "./ownership-record";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type {
   DomainActivationStatus,
@@ -168,7 +169,7 @@ export async function issueOwnershipChallenge(input: {
 }): Promise<{ challenge: DomainChallengeRecord; proofValue: string }> {
   assertStatusPreservingOwnershipCommand(input.domain.status, "issue_ownership_challenge");
   const ttlMinutes = Math.min(60, Math.max(5, input.ttlMinutes ?? 30));
-  const proofValue = `rmprime-domain-verification=${randomHex(32)}`;
+  const proofValue = `${OWNERSHIP_VALUE_PREFIX}${randomHex(32)}`;
   const valueDigest = await sha256(proofValue);
   const expiresAt = new Date(Date.now() + ttlMinutes * 60_000).toISOString();
   const valueReference = `challenge:${input.domain.id}:${input.domain.generation}:${crypto.randomUUID()}`;
@@ -178,7 +179,7 @@ export async function issueOwnershipChallenge(input: {
     _expected_generation: input.domain.generation,
     _actor_user_id: input.authority.userId,
     _authority_origin: input.authority.origin,
-    _record_name: `_rm-prime.${input.domain.normalizedHostname}`,
+    _record_name: ownershipRecordName(input.domain.normalizedHostname),
     _value_digest: valueDigest,
     _value_reference: valueReference,
     _expires_at: expiresAt,

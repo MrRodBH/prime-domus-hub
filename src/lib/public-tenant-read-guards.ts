@@ -1,5 +1,10 @@
 export type TenantScopedRow = { tenant_id: string };
 
+/** An unbound development entry belongs to platform access, not any tenant. */
+export function shouldRedirectToPlatformAccess(pathname: string, unresolvedReason: string | null): boolean {
+  return pathname === "/" && unresolvedReason === "unmapped_development_host";
+}
+
 export function assertTenantScopedRows<T extends TenantScopedRow>(
   tenantId: string,
   rows: readonly T[] | null | undefined,
@@ -38,7 +43,7 @@ export async function loadRequiredPublicRootData<TSettings, TMeta>(
 
 export function isTenantIndependentRootPath(pathname: string): boolean {
   const normalizedPathname = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const tenantIndependentPaths = ["/auth", "/reset-password", "/demonstracao", "/design-system"];
+  const tenantIndependentPaths = ["/auth", "/reset-password", "/demonstracao", "/design-system", "/plataforma", "/planos", "/contratar", "/pagamento", "/previa-site"];
   const authenticatedControlPlanePrefixes = ["/admin", "/super", "/invitations"];
   const tenantScopedAdminPath = /^\/[^/]+\/(?:admin|auth)(?:\/|$)/;
   return (

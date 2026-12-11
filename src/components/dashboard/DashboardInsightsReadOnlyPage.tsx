@@ -3,6 +3,9 @@ import { BarChart3, CalendarDays, Eraser, Filter, ShieldCheck, Sparkles } from "
 import { Button } from "@/components/ui/button";
 import { WorkspaceState } from "@/components/workspace";
 import { cn } from "@/lib/utils";
+import { CommercialCockpit } from "./CommercialCockpit";
+import { OperationalDashboard } from "@/components/dashboard/OperationalDashboard";
+import { SalesFunnelCockpit } from "./SalesFunnelCockpit";
 import { DashboardInsightFeed } from "./DashboardInsightFeed";
 import { DashboardMetricGrid } from "./DashboardMetricGrid";
 import { DashboardVisualizations } from "./DashboardVisualizations";
@@ -164,6 +167,10 @@ export function DashboardInsightsReadOnlyPage({ search }: { search: DashboardIns
           </div>
         </div>
       </header>
+
+      <OperationalDashboard />
+      <CommercialCockpit />
+      <SalesFunnelCockpit />
 
       <section
         className="rounded-2xl border border-border bg-workspace-elevated p-3 shadow-soft"

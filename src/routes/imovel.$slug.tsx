@@ -33,7 +33,7 @@ export const Route = createFileRoute("/imovel/$slug")({
     const firstGalleryImage = (loaderData?.imagens as Array<{ url?: string | null }> | null | undefined)?.[0]?.url;
     const desc =
       loaderData?.descricao ??
-      `Imóvel de alto padrão${bairro ? ` em ${bairro}` : ""} - RM Prime Imóveis.`;
+      `Imóvel de alto padrão${bairro ? ` em ${bairro}` : ""}.`;
     const ogImage = firstGalleryImage ?? loaderData?.imagem_capa ?? undefined;
     const preco = loaderData?.preco ? Number(loaderData.preco) : null;
     const ld: Record<string, unknown> = {
@@ -42,7 +42,6 @@ export const Route = createFileRoute("/imovel/$slug")({
       name: titulo,
       description: desc.slice(0, 300),
       ...(ogImage ? { image: ogImage } : {}),
-      brand: { "@type": "Brand", name: "RM Prime Imóveis" },
       category: "Real Estate",
       ...(preco && !loaderData?.preco_sob_consulta
         ? {
@@ -57,7 +56,7 @@ export const Route = createFileRoute("/imovel/$slug")({
     };
     return {
       meta: [
-        { title: `${titulo} — RM Prime Imóveis` },
+        { title: `${titulo}` },
         { name: "description", content: desc.slice(0, 160) },
         { property: "og:title", content: titulo },
         { property: "og:description", content: desc.slice(0, 160) },
@@ -78,7 +77,7 @@ export const Route = createFileRoute("/imovel/$slug")({
     };
   },
   errorComponent: ({ error }) => (
-    <Shell><p className="text-muted-foreground">{error.message}</p></Shell>
+    <Shell><p className="text-muted-foreground">{error instanceof Error ? error.message : "Falha ao carregar o imóvel."}</p></Shell>
   ),
   notFoundComponent: () => (
     <Shell>

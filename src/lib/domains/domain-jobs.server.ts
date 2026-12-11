@@ -17,6 +17,7 @@ import {
   leaseDomainJobs,
   markDomainProviderClaimAmbiguous,
   patchDomainMetadata,
+  reclaimAbsentDomainProviderBinding,
   releaseDomainProviderClaim,
   transitionTenantDomain,
   updateDomainProviderObservation,
@@ -375,43 +376,50 @@ async function provisionProvider(
     });
   }
 
+  const createOrAdopt = () => domain.executionMode === "api_automated"
+    ? automatedProviderObservation({ job, domain, providerId: provider.id, providerZoneId: provider.zoneId, providerContext, runtimeEnv })
+    : manualProviderObservation({ job, domain, providerId: provider.id, providerZoneId: provider.zoneId, providerContext, runtimeEnv });
+
   if (binding.bindingState === "bound") {
     if (!binding.customHostnameId) {
       throw new DomainError("domain_provider_configuration_invalid", "Bound provider identity is missing its object id");
     }
-    observation = await createCloudflareAdapter(runtimeEnv).observeCustomHostname({
+    // null means the provider answered "not found" for this exact bound id;
+    // any other failure throws and keeps the binding intact.
+    const existing = await createCloudflareAdapter(runtimeEnv).findBoundCustomHostname({
       provider: providerContext,
       domain,
       expectedCustomHostnameId: binding.customHostnameId,
     });
-    await updateDomainProviderObservation({
-      domain,
-      providerAccountId: provider.id,
-      zoneId: provider.zoneId,
-      customHostnameId: binding.customHostnameId,
-      providerStatus: observation.status,
-      sslStatus: observation.sslStatus,
-      providerVersion: observation.version,
-      detail: providerObservationDetail(observation),
-    });
+    if (!existing && domain.executionMode !== "api_automated") {
+      throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
+        safeDetail: { customHostnameId: binding.customHostnameId },
+      });
+    }
+    if (existing) {
+      observation = existing;
+      await updateDomainProviderObservation({
+        domain,
+        providerAccountId: provider.id,
+        zoneId: provider.zoneId,
+        customHostnameId: binding.customHostnameId,
+        providerStatus: observation.status,
+        sslStatus: observation.sslStatus,
+        providerVersion: observation.version,
+        detail: providerObservationDetail(observation),
+      });
+    } else {
+      await reclaimAbsentDomainProviderBinding({
+        domain,
+        providerAccountId: provider.id,
+        zoneId: provider.zoneId,
+        absentCustomHostnameId: binding.customHostnameId,
+        provisioningKey: job.idempotencyKey,
+      });
+      observation = await createOrAdopt();
+    }
   } else {
-    observation = domain.executionMode === "api_automated"
-      ? await automatedProviderObservation({
-          job,
-          domain,
-          providerId: provider.id,
-          providerZoneId: provider.zoneId,
-          providerContext,
-          runtimeEnv,
-        })
-      : await manualProviderObservation({
-          job,
-          domain,
-          providerId: provider.id,
-          providerZoneId: provider.zoneId,
-          providerContext,
-          runtimeEnv,
-        });
+    observation = await createOrAdopt();
   }
 
   const transitioned = await transitionTenantDomain({

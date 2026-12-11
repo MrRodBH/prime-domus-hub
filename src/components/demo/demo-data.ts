@@ -17,9 +17,9 @@ export const CONTEXTO_DEMONSTRACAO = {
     descricao: "Plataforma SaaS imobiliária",
   },
   tenant: {
-    nome: "RM Prime Imóveis",
-    dominio: "rmprimeimoveis.com.br",
-    descricao: "Primeira empresa representada com dados sintéticos",
+    nome: "Imobiliária Horizonte",
+    dominio: "imobiliariahorizonte.com.br",
+    descricao: "Empresa fictícia usada na demonstração",
   },
 } as const;
 

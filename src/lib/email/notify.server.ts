@@ -19,6 +19,8 @@ export async function enqueueTransactional(args: {
   to: string;
   templateData?: Record<string, unknown>;
   idempotencyKey?: string;
+  /** Sender name for platform-level e-mails; the address stays the project's verified sender. */
+  fromName?: string;
 }): Promise<{ ok: boolean; reason?: string }> {
   const tpl = TEMPLATES[args.templateName];
   if (!tpl) return { ok: false, reason: "template_not_found" };
@@ -86,7 +88,9 @@ export async function enqueueTransactional(args: {
     payload: {
       message_id: messageId,
       to: recipient,
-      from: emailIdentity.from,
+      from: args.fromName && !/[\r\n<>]/.test(args.fromName)
+        ? `${args.fromName} <noreply@${emailIdentity.fromDomain}>`
+        : emailIdentity.from,
       sender_domain: emailIdentity.senderDomain,
       subject,
       html,

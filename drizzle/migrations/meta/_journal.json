@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794258411412,
+      "tag": "0000_crm_digest_search_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794259364923,
+      "tag": "0001_crm_lead_writers_transition_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794260654947,
+      "tag": "0002_tenant_admin_property_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794263023795,
+      "tag": "0003_tenant_landing_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794267395222,
+      "tag": "0004_tenant_social_property_campaigns",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795108193460,
+      "tag": "0005_tenant_financing_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796484685279,
+      "tag": "0006_tenant_follow_crs",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796489322955,
+      "tag": "0007_plan_user_limit_and_ai_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796492825501,
+      "tag": "0008_plan_photo_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796500004478,
+      "tag": "0009_domain_failed_recovery_to_provisioning",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796663425606,
+      "tag": "0010_dca02_reclaim_absent_provider_binding",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796669815897,
+      "tag": "0011_commercial_adhesion_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796670802004,
+      "tag": "0012_adhesion_checkout_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796673067371,
+      "tag": "0013_adhesion_fulfillment",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796687435700,
+      "tag": "0014_domain_hosting_edge_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796740301778,
+      "tag": "0015_website_templates_palettes_validator",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796758652524,
+      "tag": "0016_tenant_onboarding_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796760139630,
+      "tag": "0017_lead_temperaturas",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796764428407,
+      "tag": "0018_tenant_cadastro",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796772169903,
+      "tag": "0019_tenant_platform_addresses",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796830192560,
+      "tag": "0020_domain_removal_immediate_reuse",
+      "breakpoints": true
+    }
+  ]
+}

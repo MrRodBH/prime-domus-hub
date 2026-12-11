@@ -74,16 +74,16 @@ globalThis.connectionWorker = {
   },
   async transitionTenantDomain({domain:d,to}) {assert.equal(d.lockVersion,current.lockVersion);transitions.push(to);current={...current,status:to,lockVersion:current.lockVersion+1};return structuredClone(current);},
   async observeDnsCname(){return {targets:[],observedAt:'fixture-time',resolver:'fixture'};},
-  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_rm-prime.fixture.invalid'}:{status:'verified',generation:1};},
-  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_rm-prime.fixture.invalid'};},
+  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_realone.fixture.invalid'}:{status:'verified',generation:1};},
+  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_realone.fixture.invalid'};},
   async verifyOwnershipObservation(){return {verified:false,domain:current};},
   async getProviderAccountForDomain(){throw Error('Provider not configured');},
   createCloudflareAdapter(){throw Error('No provider calls permitted');},
 };
-const workerNames=['bindDomainProviderObjectIdentity','claimDomainProviderBinding','completeDomainJob','enqueueDomainJob','enqueueScheduledDomainReconciliationJobs','getCurrentOwnershipChallenge','getDomainProviderIdentityBinding','getProviderAccountForDomain','getTenantDomain','leaseDomainJobs','markDomainProviderClaimAmbiguous','patchDomainMetadata','releaseDomainProviderClaim','transitionTenantDomain','updateDomainProviderObservation','verifyOwnershipObservation','observeDnsTxt','observeDnsCname','observeDnsIpv4','isPublicIpv4','observeCustomerCname','createCloudflareAdapter','reconcileDomain'];
+const workerNames=['bindDomainProviderObjectIdentity','claimDomainProviderBinding','completeDomainJob','enqueueDomainJob','enqueueScheduledDomainReconciliationJobs','getCurrentOwnershipChallenge','getDomainProviderIdentityBinding','getProviderAccountForDomain','getTenantDomain','leaseDomainJobs','markDomainProviderClaimAmbiguous','patchDomainMetadata','reclaimAbsentDomainProviderBinding','releaseDomainProviderClaim','transitionTenantDomain','updateDomainProviderObservation','verifyOwnershipObservation','observeDnsTxt','observeDnsCname','observeDnsIpv4','isPublicIpv4','observeCustomerCname','createCloudflareAdapter','reconcileDomain'];
 const worker=await bundle('src/lib/domains/domain-jobs.server.ts',{name:'worker-fixture',setup(b){
   b.onResolve({filter:/(domain-repository|dns-observation|cloudflare-adapter|domain-reconciliation)\.server$/},a=>({path:a.path,namespace:'fixture'}));
-  b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export const {${workerNames.join(',')}}=globalThis.connectionWorker;`,loader:'js'}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:workerNames.map(n=>`export const ${n}=(...a)=>globalThis.connectionWorker.${n}(...a);`).join('\n'),loader:'js'}));
 }});
 const run=()=>worker.processScheduledDomainJobs({runtimeEnv:{DCA01_MANAGED_CNAME_TARGET:'sites.fixture.com'},leaseOwner:'fixture-executor'});
 reset([job,{...job,id:'old-retry'}]);let result=await run();
@@ -95,6 +95,41 @@ reset([job],{...domain,tenantId:'other-tenant'});await run();assert.deepEqual(tr
 reset([{...job,operationType:'observe_required_dns'}],{...domain,status:'pending_dns_configuration',metadata:{required_dns_plan:{hostname:domain.normalizedHostname,generation:1,recordType:'CNAME',targetHostname:'sites.fixture.com'}}});
 await run();assert.equal(current.status,'pending_dns_configuration');assert.deepEqual(transitions,[]);assert.equal(completions[0].outcome,'retry_wait');
 reset([{...job,operationType:'provision_provider_binding'}],{...domain,status:'pending_cloudflare_provisioning'});await run();assert.notEqual(current.status,'active');assert.equal(continuations.length,0);
+
+// A bound provider object that the provider reports absent (exact id) is
+// released and recreated in automatic mode only; other failures keep it bound.
+{
+  const saved={...globalThis.connectionWorker};
+  const scenario=async({mode='api_automated',found=false,observeError=null})=>{
+    const log=[];
+    let binding={id:'b1',bindingState:'bound',customHostnameId:'old-object-1'};
+    Object.assign(globalThis.connectionWorker,{
+      async getProviderAccountForDomain(){return {id:'account-1',accountIdentifier:'acct',credentialReference:'env:CF',enabled:true,zoneId:'delivery-zone-1'};},
+      async claimDomainProviderBinding(){return structuredClone(binding);},
+      async reclaimAbsentDomainProviderBinding(i){assert.equal(i.absentCustomHostnameId,'old-object-1');assert.equal(i.domain.tenantId,'tenant-a');log.push('reclaim');binding={id:'b1',bindingState:'claimed',customHostnameId:null};return binding;},
+      async bindDomainProviderObjectIdentity(i){log.push('bind:'+i.customHostnameId);return binding;},
+      async updateDomainProviderObservation(){log.push('update');return binding;},
+      async releaseDomainProviderClaim(){log.push('release');},
+      createCloudflareAdapter(){return {
+        async findBoundCustomHostname(i){assert.equal(i.expectedCustomHostnameId,'old-object-1');log.push('observe');if(observeError)throw observeError;if(!found)return null;return {id:'old-object-1',hostname:current.normalizedHostname,status:'active',sslStatus:'active',version:null};},
+        async provisionCustomHostname(i){log.push('create');return {id:'new-object-2',hostname:i.domain.normalizedHostname,status:'pending',sslStatus:'initializing',version:null};},
+      };},
+    });
+    reset([{...job,operationType:'provision_provider_binding'}],{...domain,status:'pending_cloudflare_provisioning',executionMode:mode});
+    pendingJobs=pendingJobs.map(j=>({...j,executionMode:mode}));
+    await run();
+    return log;
+  };
+  let log=await scenario({});
+  assert.deepEqual(log,['observe','reclaim','create','bind:new-object-2']);assert.deepEqual(transitions,['pending_ssl']);assert.equal(continuations.length,1);
+  log=await scenario({found:true});
+  assert.deepEqual(log,['observe','update']);assert.deepEqual(transitions,['pending_ssl']);
+  log=await scenario({observeError:Error('provider unavailable')});
+  assert.deepEqual(log,['observe']);assert.deepEqual(transitions,[]);
+  log=await scenario({mode:'manual_assisted'});
+  assert.deepEqual(log,['observe']);assert.deepEqual(transitions,['failed']);
+  Object.assign(globalThis.connectionWorker,saved);
+}
 
 reset([{...job,operationType:'observe_ownership_dns',payload:{ownershipChallengeId:'proof-current',challengeVersion:3}}],{...domain,status:'pending_ownership_verification'});
 assert.equal((await run()).retried,1);assert.equal(current.status,'pending_ownership_verification');assert.equal(continuations.length,0);
@@ -115,8 +150,8 @@ assert.doesNotMatch(summary({...domain,status:'active',enabled:false},[]).messag
 const candidate={...domain,status:'pending_ssl',normalizedHostname:'tenant-a.example.com',registrableDomain:'example.com',metadata:{required_dns_generation:1,required_dns_observed:true,last_reconciliation_generation:1,last_reconciliation_success:true,lovableStatus:'Live',sharedIpMatches:true,httpsOk:true}};
 let binding=null;
 globalThis.connectionEvidence={
-  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_rm-prime.fixture.invalid'}:{status:'verified',generation:1};},
-  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_rm-prime.fixture.invalid'};},
+  async getCurrentOwnershipChallenge(){return current.status==='pending_ownership_verification'?{id:'proof-current',challengeVersion:3,status:'active',generation:1,expiresAt:'2099-01-01T00:00:00Z',recordName:'_realone.fixture.invalid'}:{status:'verified',generation:1};},
+  async observeDnsTxt(){return {values:[],observedAt:'fixture-time',recordName:'_realone.fixture.invalid'};},
   async verifyOwnershipObservation(){return {verified:false,domain:current};},
   async getDomainProviderIdentityBinding(){return binding;},
   async listTenantDomains(){return [];},

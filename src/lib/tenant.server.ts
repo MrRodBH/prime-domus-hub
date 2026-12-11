@@ -8,6 +8,7 @@ import {
   PCA11_SYNTHETIC_TENANT_SLUG,
 } from "@/lib/cloudflare/managed-inactive-version-contract.server";
 import { PublicTenantResolutionError } from "@/lib/public-tenant-resolution-error";
+import { platformHostname, platformLabelFromHost } from "@/lib/domains/platform-address";
 
 export interface PublicTenantIdentity {
   id: string;
@@ -223,6 +224,29 @@ function selectExactlyOneResolvedDomain(rows: any[] | null | undefined): ActiveP
   };
 }
 
+export function selectExactlyOnePlatformAddress(
+  rows: any[] | null | undefined,
+  label: string,
+): ActivePublicDomainIdentity | null {
+  if (!rows || rows.length !== 1) return null;
+  const row = rows[0];
+  if (row.authority_mode !== "platform_address" || row.address_label !== label
+    || !row.tenant_id || !row.tenant_slug || !row.tenant_name) {
+    return null;
+  }
+  const hostname = platformHostname(label);
+  return {
+    id: row.tenant_id,
+    slug: row.tenant_slug,
+    nome: row.tenant_name,
+    domainId: row.tenant_id,
+    hostname,
+    hostnameKind: "canonical",
+    canonicalHostname: hostname,
+    generation: 1,
+  };
+}
+
 export async function resolveTenantByHost(
   host: string | null | undefined,
   rawDevelopmentMap: string | null | undefined = process.env[DEVELOPMENT_HOST_MAP_ENV],
@@ -235,6 +259,14 @@ export async function resolveTenantByHost(
     const result = await client.from("tenants").select("id, slug, nome").eq("slug", authority.slug).limit(2);
     if (result.error) throw new Error(`Public development tenant resolution failed: ${result.error.message}`);
     return selectExactlyOneTenant(result.data as PublicTenantIdentity[] | null);
+  }
+
+  // Endereço pronto da plataforma: a empresa vem do registro do servidor, nunca do texto do endereço.
+  const platformLabel = platformLabelFromHost(authority.domain);
+  if (platformLabel) {
+    const address = await client.rpc("resolve_public_tenant_by_platform_label", { _label: platformLabel });
+    if (address.error) throw new Error(`Platform address resolution failed: ${address.error.message}`);
+    return selectExactlyOnePlatformAddress(address.data as any[] | null, platformLabel);
   }
 
   const result = await client.rpc("resolve_public_tenant_by_host", { _hostname: authority.domain });
@@ -269,6 +301,8 @@ export async function resolveCanonicalRedirectByHost(
 }
 
 export async function resolvePublicTenantFromRequest(): Promise<PublicTenantIdentity | null> {
+  // src/server.ts normalizes Host only after authenticated router verification.
+  // Never read an unverified X-Forwarded-Host here.
   return resolveTenantByHost(getRequestHeader("host"));
 }
 

@@ -1,3 +1,5 @@
+import { SITE_PALETTE_IDS, SITE_TEMPLATE_IDS } from "@/lib/site-templates/catalog";
+
 export const CONFIGURATION_DOMAINS = [
   "identity",
   "branding",
@@ -166,21 +168,22 @@ export const CONFIGURATION_REGISTRY = [
   media("application_icon", "Ícone da aplicação"),
   media("default_social_image", "Imagem social padrão"),
   media("watermark", "Marca d'água"),
+  media("hero_image", "Imagem da capa"),
 
-  text("primary_color", "visual", "Cor primária", { valueKind: "color", defaultValue: "#0f3d44", uiControl: "color", maxLength: undefined }),
-  text("secondary_color", "visual", "Cor secundária", { valueKind: "color", defaultValue: "#d4af37", uiControl: "color", maxLength: undefined }),
-  text("accent_color", "visual", "Cor de destaque", { valueKind: "color", defaultValue: "#b78b42", uiControl: "color", maxLength: undefined }),
+  text("primary_color", "visual", "Cor primária", { valueKind: "color", defaultValue: "#27272a", uiControl: "color", maxLength: undefined }),
+  text("secondary_color", "visual", "Cor secundária", { valueKind: "color", defaultValue: "#e4e4e7", uiControl: "color", maxLength: undefined }),
+  text("accent_color", "visual", "Cor de destaque", { valueKind: "color", defaultValue: "#e4572e", uiControl: "color", maxLength: undefined }),
   text("background_color", "visual", "Cor de fundo", { valueKind: "color", defaultValue: "#ffffff", uiControl: "color", maxLength: undefined }),
-  text("surface_color", "visual", "Cor de superfície", { valueKind: "color", defaultValue: "#f7f7f5", uiControl: "color", maxLength: undefined }),
-  text("text_color", "visual", "Cor do texto", { valueKind: "color", defaultValue: "#172023", uiControl: "color", maxLength: undefined }),
-  text("muted_text_color", "visual", "Cor do texto secundário", { valueKind: "color", defaultValue: "#667176", uiControl: "color", maxLength: undefined }),
+  text("surface_color", "visual", "Cor de superfície", { valueKind: "color", defaultValue: "#f4f4f5", uiControl: "color", maxLength: undefined }),
+  text("text_color", "visual", "Cor do texto", { valueKind: "color", defaultValue: "#18181b", uiControl: "color", maxLength: undefined }),
+  text("muted_text_color", "visual", "Cor do texto secundário", { valueKind: "color", defaultValue: "#71717a", uiControl: "color", maxLength: undefined }),
   text("success_color", "visual", "Cor de sucesso", { valueKind: "color", defaultValue: "#16803c", uiControl: "color", maxLength: undefined }),
   text("warning_color", "visual", "Cor de alerta", { valueKind: "color", defaultValue: "#b7791f", uiControl: "color", maxLength: undefined }),
   text("error_color", "visual", "Cor de erro", { valueKind: "color", defaultValue: "#b42318", uiControl: "color", maxLength: undefined }),
-  text("button_color", "visual", "Cor dos botões", { valueKind: "color", defaultValue: "#0f3d44", uiControl: "color", maxLength: undefined }),
-  text("link_color", "visual", "Cor dos links", { valueKind: "color", defaultValue: "#b78b42", uiControl: "color", maxLength: undefined }),
-  enumDefinition("heading_font", "visual", "Fonte de títulos", FONT_OPTIONS, "Cormorant Garamond", { valueKind: "font" }),
-  enumDefinition("body_font", "visual", "Fonte de texto", FONT_OPTIONS, "Inter", { valueKind: "font" }),
+  text("button_color", "visual", "Cor dos botões", { valueKind: "color", defaultValue: "#27272a", uiControl: "color", maxLength: undefined }),
+  text("link_color", "visual", "Cor dos links", { valueKind: "color", defaultValue: "#e4572e", uiControl: "color", maxLength: undefined }),
+  enumDefinition("heading_font", "visual", "Fonte de títulos", FONT_OPTIONS, "DM Sans", { valueKind: "font" }),
+  enumDefinition("body_font", "visual", "Fonte de texto", FONT_OPTIONS, "DM Sans", { valueKind: "font" }),
   enumDefinition("font_scale", "visual", "Escala tipográfica", ["sm", "md", "lg"], "md"),
   enumDefinition("border_radius_scale", "visual", "Escala de bordas", ["none", "sm", "md", "lg", "full"], "md"),
 
@@ -256,7 +259,8 @@ export const CONFIGURATION_REGISTRY = [
 
   enumDefinition("website_setup_status", "website_setup", "Estado do construtor", ["not_started", "deferred", "in_progress", "draft_ready"], "not_started", { visibility: "admin", publicExposure: false }),
   text("website_setup_step", "website_setup", "Etapa atual", { valueKind: "integer", defaultValue: 0, visibility: "admin", publicExposure: false, uiControl: "number", maxLength: undefined }),
-  enumDefinition("website_theme", "website_setup", "Tema", ["prime_classic", "prime_minimal", "prime_editorial"], "prime_classic"),
+  enumDefinition("website_theme", "website_setup", "Modelo do site", SITE_TEMPLATE_IDS, "minimalista"),
+  enumDefinition("website_palette", "website_setup", "Paleta de cores", SITE_PALETTE_IDS, "grafite"),
   enumDefinition("logo_alignment", "website_setup", "Posição da logomarca", ["left", "center", "right"], "left"),
   json("website_selected_pages", "website_setup", "Páginas selecionadas", ["inicio", "imoveis", "sobre", "contato"], { visibility: "admin", publicExposure: false }),
   enumDefinition("website_preview_viewport", "website_setup", "Viewport do preview", ["desktop", "tablet", "mobile"], "desktop", { visibility: "admin", publicExposure: false }),

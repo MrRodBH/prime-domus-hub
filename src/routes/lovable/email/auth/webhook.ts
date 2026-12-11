@@ -14,12 +14,12 @@ import { structuredLog } from '@/lib/structured-log'
 import { getRequiredEmailIdentityConfig } from '@/lib/runtime/email-identity-config.server'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
-  signup: 'Confirm your email',
-  invite: "You've been invited",
-  magiclink: 'Your login link',
-  recovery: 'Reset your password',
-  email_change: 'Confirm your new email',
-  reauthentication: 'Your verification code',
+  signup: 'Confirme seu e-mail',
+  invite: 'Você recebeu um convite',
+  magiclink: 'Seu link de acesso',
+  recovery: 'Redefina sua senha',
+  email_change: 'Confirme seu novo e-mail',
+  reauthentication: 'Seu código de verificação',
 }
 
 // Template mapping
@@ -222,7 +222,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             to: payload.data.email,
             from: emailIdentity.from,
             sender_domain: emailIdentity.senderDomain,
-            subject: EMAIL_SUBJECTS[emailType] || 'Notification',
+            subject: EMAIL_SUBJECTS[emailType] || 'Notificação',
             html,
             text,
             purpose: 'transactional',

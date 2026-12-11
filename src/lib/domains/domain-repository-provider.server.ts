@@ -257,6 +257,32 @@ export async function markDomainProviderClaimAmbiguous(input: {
   return singleRpcBinding(data, "Ambiguous provider claim did not resolve exactly once");
 }
 
+/**
+ * Only after the provider answered "not found" for the exact bound object id.
+ * The bound identity is discarded (audited) so a fresh object can be created;
+ * the SQL boundary rejects any other id, state, mode or tenant.
+ */
+export async function reclaimAbsentDomainProviderBinding(input: {
+  domain: TenantDomainRecord;
+  providerAccountId: string;
+  zoneId: string;
+  absentCustomHostnameId: string;
+  provisioningKey: string;
+}): Promise<DomainProviderIdentityBinding> {
+  const { data, error } = await db.rpc("dca02_reclaim_absent_domain_provider_binding", {
+    _tenant_id: input.domain.tenantId,
+    _domain_id: input.domain.id,
+    _expected_generation: input.domain.generation,
+    _expected_lock_version: input.domain.lockVersion,
+    _provider_account_id: input.providerAccountId,
+    _zone_id: input.zoneId,
+    _absent_custom_hostname_id: input.absentCustomHostnameId,
+    _provisioning_key: input.provisioningKey,
+  });
+  if (error) throw toDca02RpcError(error);
+  return singleRpcBinding(data, "Provider reclaim did not resolve exactly once");
+}
+
 export async function releaseDomainProviderClaim(input: {
   domain: TenantDomainRecord;
   provisioningKey: string;

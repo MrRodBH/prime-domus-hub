@@ -249,22 +249,29 @@ export function createCloudflareAdapter(runtimeEnv: Record<string, unknown> = {}
       return mapObservation(result);
     },
 
-    async observeCustomHostname(input) {
+    async findBoundCustomHostname(input) {
       const result = await getCustomHostnameById({
         provider: input.provider,
         customHostnameId: input.expectedCustomHostnameId,
         runtimeEnv,
       });
-      if (!result) {
-        throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
-          safeDetail: { customHostnameId: input.expectedCustomHostnameId },
-        });
-      }
+      // null only when the provider answered "not found" for this exact id.
+      if (!result) return null;
       if (result.id !== input.expectedCustomHostnameId) {
         throw new DomainError("domain_provider_configuration_invalid", "Cloudflare object id differs from the server-bound provider identity");
       }
       assertExistingObjectOwnedByDomain(result, input.domain);
       return mapObservation(result);
+    },
+
+    async observeCustomHostname(input) {
+      const observation = await this.findBoundCustomHostname(input);
+      if (!observation) {
+        throw new DomainError("domain_provider_configuration_invalid", "The server-bound Cloudflare hostname no longer exists", {
+          safeDetail: { customHostnameId: input.expectedCustomHostnameId },
+        });
+      }
+      return observation;
     },
 
     async removeCustomHostname(input) {
